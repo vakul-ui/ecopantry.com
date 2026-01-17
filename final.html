@@ -1,0 +1,4492 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>Eco Pantry - Smart Kitchen Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+         :root {
+    --primary: #4CAF50;
+    --primary-light: #81C784;
+    --primary-dark: #388E3C;
+    --secondary: #FF9800;
+    --accent: #2196F3;
+    --light: #f8f9fa;
+    --dark: #2E7D32;
+    --danger: #f44336;
+    --warning: #ff9800;
+    --info: #2196F3;
+    --veg: #4CAF50;
+    --nonveg: #f44336;
+    --excellent: #4CAF50;
+    --good: #8BC34A;
+    --fair: #FFC107;
+    --poor: #FF9800;
+    --bad: #f44336;
+    --child-friendly: #FF4081;
+    --donation: #9C27B0;
+    --safe-area-inset-top: env(safe-area-inset-top);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom);
+    --safe-area-inset-left: env(safe-area-inset-left);
+    --safe-area-inset-right: env(safe-area-inset-right);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
+*:focus {
+    outline: none;
+}
+
+html {
+    font-size: 14px;
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+    color: #333;
+    line-height: 1.5;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    padding: 10px;
+    padding-top: calc(10px + var(--safe-area-inset-top));
+    padding-bottom: calc(10px + var(--safe-area-inset-bottom));
+    padding-left: calc(10px + var(--safe-area-inset-left));
+    padding-right: calc(10px + var(--safe-area-inset-right));
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
+    position: relative;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    height: auto !important;
+}
+
+/* iOS-Specific Improvements */
+@supports (-webkit-touch-callout: none) {
+    body {
+        min-height: -webkit-fill-available;
+    }
+    
+    input, select, textarea, button {
+        font-size: 16px !important; /* Prevents iOS zoom on focus */
+    }
+    
+    .container {
+        padding-bottom: 100px !important;
+    }
+    
+    body {
+        -webkit-overflow-scrolling: touch !important;
+    }
+}
+
+/* ========== LOADING SCREEN ========== */
+.loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    height: -webkit-fill-available;
+    background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 0.5s ease;
+    padding-top: var(--safe-area-inset-top);
+    padding-bottom: var(--safe-area-inset-bottom);
+}
+
+.loading-logo {
+    margin-bottom: 30px;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.loading-logo i {
+    font-size: 4rem;
+    color: var(--primary);
+    margin-bottom: 15px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.loading-logo h1 {
+    font-size: 2.5rem;
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+    animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.loading-progress {
+    width: 80%;
+    max-width: 300px;
+    margin-top: 30px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-light), var(--primary));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progress-text {
+    text-align: center;
+    color: var(--primary-dark);
+    font-size: 0.9rem;
+    font-weight: 500;
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.container {
+    display: none;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    overflow: visible !important;
+    min-height: 100vh !important;
+    position: relative !important;
+    animation: fadeIn 0.8s ease;
+}
+
+header {
+    text-align: center;
+    padding: 15px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    margin-bottom: 15px;
+    border: 2px solid var(--primary);
+    width: 100%;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    position: relative;
+}
+
+h1 {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+h1 i {
+    color: var(--primary);
+    font-size: 1.8rem;
+}
+
+.tagline {
+    font-size: 0.95rem;
+    color: #666;
+    width: 100%;
+    margin: 0 auto;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    overflow: visible !important;
+    min-height: auto !important;
+}
+
+.section {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    border: 1px solid #E8F5E9;
+    width: 100%;
+    overflow: visible !important;
+    min-height: auto !important;
+    max-height: none !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: var(--primary-dark);
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.3rem;
+}
+
+h2 i {
+    color: var(--primary);
+    font-size: 1.4rem;
+}
+
+h3 {
+    color: var(--primary-dark);
+    margin: 15px 0 10px;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+h3 i {
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.tab-container {
+    display: flex;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #e9ecef;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 4px;
+    scrollbar-width: none;
+    width: 100%;
+    position: relative;
+    left: 0;
+}
+
+.tab-container::-webkit-scrollbar {
+    display: none;
+}
+
+.tab {
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #666;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    min-width: 120px;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    border-radius: 6px;
+    margin: 0 3px;
+    flex-shrink: 0;
+    -webkit-appearance: none;
+    touch-action: manipulation;
+}
+
+.tab:hover, .tab:active {
+    background: #e9ecef;
+}
+
+.tab.active {
+    color: white;
+    background: var(--primary);
+    border-bottom: 2px solid var(--primary-dark);
+}
+
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease-in;
+    width: 100%;
+    overflow-y: visible !important;
+    padding-right: 0;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.form-group {
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #444;
+    font-size: 0.95rem;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.2s;
+    background: white;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.1);
+}
+
+/* iOS-friendly inputs */
+@supports (-webkit-touch-callout: none) {
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+        font-size: 16px !important;
+        min-height: 44px;
+        padding: 12px;
+    }
+}
+
+.radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 44px;
+    touch-action: manipulation;
+}
+
+.radio-option:hover, .radio-option:active {
+    border-color: var(--primary-light);
+}
+
+.radio-option input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    min-height: auto;
+}
+
+.radio-option.selected {
+    border-color: var(--primary);
+    background: #E8F5E9;
+}
+
+.btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    width: 100%;
+    margin-top: 8px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    -webkit-appearance: none;
+    user-select: none;
+}
+
+.btn:active {
+    transform: scale(0.98);
+    background: var(--primary-dark);
+}
+
+.btn:hover {
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.btn-ai {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+}
+
+.btn-child {
+    background: linear-gradient(135deg, var(--child-friendly), #FF9800);
+}
+
+.btn-donation {
+    background: linear-gradient(135deg, var(--donation), #673AB7);
+}
+
+.btn-warning {
+    background: var(--warning);
+}
+
+.btn-danger {
+    background: var(--danger);
+}
+
+.btn-small {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    margin: 0;
+    width: auto;
+    min-height: 36px;
+}
+
+.ingredient-input {
+    display: flex;
+    margin-bottom: 15px;
+    gap: 8px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+#ingredient-input {
+    flex: 1;
+    min-width: 0;
+}
+
+#add-ingredient {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+    font-size: 1rem;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 50px;
+    flex-shrink: 0;
+    min-height: 44px;
+    touch-action: manipulation;
+}
+
+#add-ingredient:active {
+    background: var(--primary-dark);
+    transform: scale(0.98);
+}
+
+.ingredient-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+    min-height: 40px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    width: 100%;
+    overflow-y: visible !important;
+}
+
+.ingredient-tag {
+    background: var(--primary-light);
+    color: var(--dark);
+    padding: 8px 14px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    flex-shrink: 0;
+    touch-action: manipulation;
+}
+
+.remove-ingredient {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #666;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    border-radius: 50%;
+    flex-shrink: 0;
+    touch-action: manipulation;
+}
+
+.suggested-ingredients {
+    margin-top: 20px;
+    padding: 15px;
+    background: #E8F5E9;
+    border-radius: 10px;
+    border: 1px solid var(--primary-light);
+    width: 100%;
+}
+
+.suggested-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.suggested-item {
+    background: white;
+    color: var(--dark);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-weight: 500;
+    border: 1px solid transparent;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    touch-action: manipulation;
+}
+
+.suggested-item i {
+    color: var(--primary);
+    font-size: 0.9rem;
+}
+
+.suggested-item:active {
+    background: var(--primary-light);
+    color: white;
+    border-color: var(--primary);
+    transform: scale(0.98);
+}
+
+.loading {
+    display: none;
+    text-align: center;
+    padding: 25px;
+}
+
+.spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-left-color: var(--primary);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 12px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.results-container {
+    margin-top: 20px;
+    width: 100%;
+    overflow: visible !important;
+}
+
+.no-results {
+    text-align: center;
+    padding: 30px 15px;
+    color: #666;
+    font-size: 1rem;
+}
+
+.no-results i {
+    font-size: 2.5rem;
+    color: var(--primary-light);
+    margin-bottom: 12px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 30px;
+    padding: 15px;
+    color: var(--dark);
+    font-size: 0.85rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    width: 100%;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0 3px 3px 0;
+    flex-shrink: 0;
+}
+
+.badge-veg {
+    background: var(--veg);
+    color: white;
+}
+
+.badge-nonveg {
+    background: var(--nonveg);
+    color: white;
+}
+
+.badge-ai {
+    background: linear-gradient(135deg, var(--accent), var(--primary));
+    color: white;
+}
+
+.badge-child {
+    background: linear-gradient(135deg, var(--child-friendly), #FF9800);
+    color: white;
+}
+
+.badge-donation {
+    background: linear-gradient(135deg, var(--donation), #673AB7);
+    color: white;
+}
+
+/* Nutrition Database */
+.nutrition-database {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    width: 100%;
+    overflow-y: visible !important;
+}
+
+.category-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.category-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.category-tab {
+    padding: 10px 15px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    min-height: 44px;
+    touch-action: manipulation;
+}
+
+.category-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.food-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    overflow-y: visible !important;
+    padding: 8px;
+}
+
+.food-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid #e9ecef;
+    transition: all 0.2s;
+    cursor: pointer;
+    width: 100%;
+    touch-action: manipulation;
+}
+
+.food-card.selected {
+    border-color: var(--primary);
+    background: #E8F5E9;
+}
+
+.food-card:active {
+    transform: scale(0.98);
+}
+
+.food-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.food-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--dark);
+}
+
+.food-type {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.type-veg {
+    background: var(--veg);
+    color: white;
+}
+
+.type-nonveg {
+    background: var(--nonveg);
+    color: white;
+}
+
+.nutrition-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.nutrient {
+    text-align: center;
+    padding: 6px;
+    background: white;
+    border-radius: 5px;
+}
+
+.nutrient-value {
+    font-weight: bold;
+    color: var(--primary-dark);
+    font-size: 0.9rem;
+}
+
+.nutrient-label {
+    font-size: 0.7rem;
+    color: #666;
+}
+
+.env-impact {
+    margin-top: 8px;
+    padding: 8px;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid #e9ecef;
+}
+
+.impact-score {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+}
+
+.score-excellent { background: var(--excellent); color: white; }
+.score-good { background: var(--good); color: white; }
+.score-fair { background: var(--fair); color: #333; }
+.score-poor { background: var(--poor); color: white; }
+.score-bad { background: var(--bad); color: white; }
+
+/* Recipe Results */
+.recipe-card {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid #e9ecef;
+    transition: all 0.2s;
+    width: 100%;
+    overflow: hidden;
+}
+
+.recipe-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.recipe-title {
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.recipe-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.meta-item i {
+    color: var(--primary);
+}
+
+/* Shopping List */
+.shopping-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+#shopping-item {
+    flex: 2;
+    min-width: 0;
+}
+
+#item-price {
+    width: 100px;
+    flex-shrink: 0;
+}
+
+#add-shopping-item {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px;
+}
+
+.shopping-list-items {
+    list-style: none;
+    margin-bottom: 15px;
+    overflow-y: visible !important;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.shopping-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: white;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border: 1px solid #e9ecef;
+    gap: 10px;
+    width: 100%;
+    touch-action: manipulation;
+}
+
+.item-name {
+    flex: 1;
+    font-weight: 500;
+    min-width: 120px;
+}
+
+.item-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.item-quantity {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quantity-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--primary);
+    background: white;
+    color: var(--primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1rem;
+    touch-action: manipulation;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.quantity-value {
+    min-width: 30px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.remove-item {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 1.3rem;
+    padding: 4px;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.budget-tracker {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+    border: 1px solid #e9ecef;
+    width: 100%;
+}
+
+.budget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.budget-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.budget-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.budget-amount {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary-dark);
+}
+
+.budget-progress {
+    height: 10px;
+    background: #e9ecef;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.budget-progress-bar {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.3s;
+    border-radius: 5px;
+}
+
+.budget-warning {
+    color: var(--danger);
+    font-size: 0.85rem;
+    text-align: center;
+    font-weight: 600;
+    padding: 8px;
+    background: rgba(244, 67, 54, 0.1);
+    border-radius: 6px;
+    margin-top: 8px;
+}
+
+/* Food Donation - Google Maps */
+.donation-container {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    width: 100%;
+    overflow-y: visible !important;
+}
+
+.donation-search {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.map-container {
+    width: 100%;
+    height: 300px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 15px;
+    border: 1px solid #e9ecef;
+}
+
+.map-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    padding: 20px;
+    text-align: center;
+}
+
+.map-placeholder i {
+    font-size: 4rem;
+    color: var(--donation);
+    margin-bottom: 15px;
+}
+
+.ngo-suggestions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.ngo-suggestion {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    cursor: pointer;
+    transition: all 0.2s;
+    touch-action: manipulation;
+}
+
+.ngo-suggestion:hover, .ngo-suggestion:active {
+    border-color: var(--donation);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(156, 39, 176, 0.1);
+}
+
+.ngo-suggestion i {
+    color: var(--donation);
+}
+
+/* Adult Meal Plan UI */
+.meal-plan-container {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    width: 100%;
+}
+
+.meal-plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.meal-plan-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.meal-plan-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.meal-time {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    border: 1px solid #e9ecef;
+}
+
+.meal-time-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.meal-time-title {
+    font-weight: 600;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.meal-time-icon {
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.meal-items {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.meal-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.meal-item-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.meal-item-info {
+    flex: 1;
+}
+
+.meal-item-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.meal-item-details {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+/* Expert Diagram */
+.diagram-container {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    width: 100%;
+}
+
+.diagram-visual {
+    text-align: center;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    margin: 15px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.diagram-node {
+    display: inline-block;
+    padding: 12px 15px;
+    background: var(--primary);
+    color: white;
+    border-radius: 8px;
+    margin: 5px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.diagram-line {
+    height: 2px;
+    background: var(--primary);
+    margin: 0 5px;
+    display: inline-block;
+    width: 20px;
+}
+
+.diagram-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.diagram-item {
+    background: white;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+    border: 1px solid #e9ecef;
+}
+
+/* Modal - iOS Friendly */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    height: -webkit-fill-available;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    overflow-y: auto;
+    padding: 20px 10px;
+    padding-top: calc(20px + var(--safe-area-inset-top));
+    padding-bottom: calc(20px + var(--safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 500px;
+    margin: 0 auto;
+    position: relative;
+    width: 100%;
+    overflow-y: visible !important;
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 1.8rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #666;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    z-index: 1001;
+}
+
+/* Toast - iOS Style */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    bottom: calc(20px + var(--safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1001;
+    display: none;
+    max-width: 90%;
+    text-align: center;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+/* Child Nutrition Highlight */
+.child-highlight {
+    background: #FFF3E0;
+    border-left: 4px solid var(--child-friendly);
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 8px;
+}
+
+.child-food-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.child-food-item {
+    background: white;
+    padding: 10px;
+    border-radius: 6px;
+    text-align: center;
+    border: 1px solid #FFE0B2;
+}
+
+/* Food Donation Section Styling */
+.donation-info {
+    background: #F3E5F5;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+    border-left: 4px solid var(--donation);
+}
+
+.donation-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #E1BEE7;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--donation);
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 5px;
+}
+
+.donation-types {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.donation-type {
+    background: white;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #E1BEE7;
+}
+
+.donation-type i {
+    color: var(--donation);
+    margin-right: 8px;
+}
+
+/* Diet Plan Results */
+.diet-plan-result {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 15px;
+    width: 100%;
+}
+
+.diet-plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.diet-plan-title {
+    color: var(--primary-dark);
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.diet-plan-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.diet-plan-meta-card {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #e9ecef;
+}
+
+.diet-plan-meta-value {
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: var(--primary-dark);
+    margin-bottom: 5px;
+}
+
+.diet-plan-meta-label {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.meal-time-details {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid #e9ecef;
+}
+
+.meal-time-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.meal-time-title {
+    font-weight: 600;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.meal-item-list {
+    margin-top: 10px;
+}
+
+.meal-item-detail {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.meal-item-bullet {
+    color: var(--primary);
+    font-size: 0.9rem;
+}
+
+.diet-tips {
+    background: #E8F5E9;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+    border-left: 4px solid var(--primary);
+}
+
+.diet-rules {
+    background: #FFF3E0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+    border-left: 4px solid var(--warning);
+}
+
+/* iOS Bottom Bar Space */
+.ios-bottom-space {
+    height: calc(20px + var(--safe-area-inset-bottom));
+    width: 100%;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-light);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+/* Scroll Fade Indicator */
+.scroll-fade {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 40px;
+    background: linear-gradient(to top, rgba(232, 245, 233, 0.9), transparent);
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+/* Media Queries */
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+    
+    body {
+        padding: 15px;
+        padding-top: calc(15px + var(--safe-area-inset-top));
+        padding-bottom: calc(15px + var(--safe-area-inset-bottom));
+    }
+    
+    .container {
+        max-width: 95%;
+    }
+    
+    .app-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    h1 {
+        font-size: 2rem;
+    }
+    
+    .tagline {
+        font-size: 1.1rem;
+    }
+    
+    .suggested-list {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .tab {
+        min-width: 140px;
+        font-size: 1rem;
+    }
+    
+    .food-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .ngo-suggestions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .meal-plan-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .diagram-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    
+    .radio-group {
+        flex-direction: row;
+    }
+    
+    .child-food-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .donation-stats {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .donation-types {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .diet-plan-meta {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .container {
+        max-width: 1200px;
+    }
+    
+    .app-container {
+        gap: 25px;
+    }
+    
+    body {
+        padding: 20px;
+        padding-top: calc(20px + var(--safe-area-inset-top));
+        padding-bottom: calc(20px + var(--safe-area-inset-bottom));
+    }
+}
+
+@media (max-width: 380px) {
+    html {
+        font-size: 13px;
+    }
+    
+    .suggested-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .shopping-input {
+        flex-direction: column;
+    }
+    
+    #shopping-item, #item-price, #add-shopping-item {
+        width: 100%;
+    }
+    
+    .tab {
+        min-width: 110px;
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+    
+    .child-food-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .diet-plan-meta {
+        grid-template-columns: 1fr;
+    }
+    
+    body {
+        padding: 8px !important;
+        padding-top: calc(8px + var(--safe-area-inset-top)) !important;
+    }
+    
+    .container {
+        padding-bottom: 80px !important;
+    }
+}
+
+/* iPhone Notch/Pill Support */
+@media only screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3),
+       only screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3),
+       only screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3),
+       only screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3),
+       only screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) {
+    body {
+        padding-top: calc(20px + var(--safe-area-inset-top));
+    }
+}
+
+/* Prevent text selection on interactive elements */
+.btn, .tab, .radio-option, .suggested-item, .food-card, .ngo-suggestion {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* iOS momentum scrolling */
+.food-grid, .shopping-list-items, .modal-content, .tab-content, .results-container, .ingredient-list {
+    -webkit-overflow-scrolling: touch;
+}
+           </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loading-screen" style="opacity: 0; display: none;">
+        <div class="loading-logo">
+            <i class="fas fa-leaf"></i>
+            <h1>Eco Pantry</h1>
+            <p>Loading Smart Kitchen Assistant...</p>
+        </div>
+        <div class="loading-progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 100%;"></div>
+            </div>
+            <div class="progress-text" id="progress-text">Ready to start!</div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container" id="main-app" style="display: block;">
+        <header>
+            <h1><i class="fas fa-leaf"></i> Eco Pantry</h1>
+            <p class="tagline">Smart Kitchen Assistant with Nutrition</p>
+        </header>
+        
+        <div class="app-container">
+            <!-- Left Section: Main Features -->
+            <div class="section">
+                <h2><i class="fas fa-tools"></i> Kitchen Tools</h2>
+                
+                <div class="tab-container">
+                    <button class="tab" data-tab="recipe-finder">Recipe Finder</button>
+                    <button class="tab" data-tab="nutrition-db">Nutrition Database</button>
+                    <button class="tab" data-tab="shopping-list">Shopping List</button>
+                    <button class="tab active" data-tab="food-donation">Food Donation</button>
+                    
+                </div>
+                
+                <!-- Recipe Finder Tab -->
+                <div class="tab-content" id="recipe-finder">
+                    <div class="form-group">
+                        <label for="ingredient-input"><i class="fas fa-carrot"></i> Add Ingredients You Have</label>
+                        <div class="ingredient-input">
+                            <input type="text" id="ingredient-input" placeholder="Type ingredient (e.g., onion, tomato)...">
+                            <button id="add-ingredient">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                        
+                        <div class="ingredient-list" id="ingredient-list">
+                            <div style="color: #666; padding: 10px;">No ingredients added yet</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="diet-type"><i class="fas fa-utensils"></i> Diet Type</label>
+                        <select id="diet-type">
+                            <option value="">Any Diet</option>
+                            <option value="vegetarian">Vegetarian</option>
+                            <option value="vegan">Vegan</option>
+                            <option value="glutenfree">Gluten Free</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cooking-time"><i class="fas fa-clock"></i> Max Cooking Time (minutes)</label>
+                        <input type="number" id="cooking-time" placeholder="30" min="5" max="240">
+                    </div>
+                    
+                    <button class="btn" id="find-recipes">
+                        <i class="fas fa-search"></i> Find Recipes
+                    </button>
+                    
+                    <div class="suggested-ingredients">
+                        <h4>Quick Add Common Ingredients:</h4>
+                        <div class="suggested-list">
+                            <div class="suggested-item" data-ingredient="onion">
+                                <i class="fas fa-layer-group"></i> Onion
+                            </div>
+                            <div class="suggested-item" data-ingredient="tomato">
+                                <i class="fas fa-apple-alt"></i> Tomato
+                            </div>
+                            <div class="suggested-item" data-ingredient="potato">
+                                <i class="fas fa-utensils"></i> Potato
+                            </div>
+                            <div class="suggested-item" data-ingredient="chicken">
+                                <i class="fas fa-drumstick-bite"></i> Chicken
+                            </div>
+                            <div class="suggested-item" data-ingredient="rice">
+                                <i class="fas fa-seedling"></i> Rice
+                            </div>
+                            <div class="suggested-item" data-ingredient="egg">
+                                <i class="fas fa-egg"></i> Egg
+                            </div>
+                            <div class="suggested-item" data-ingredient="cheese">
+                                <i class="fas fa-cheese"></i> Cheese
+                            </div>
+                            <div class="suggested-item" data-ingredient="spinach">
+                                <i class="fas fa-leaf"></i> Spinach
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="loading" id="recipe-loading">
+                        <div class="spinner"></div>
+                        <p>Searching for delicious recipes...</p>
+                    </div>
+                    
+                    <div class="results-container">
+                        <div id="recipe-results">
+                            <div class="no-results">
+                                <i class="fas fa-utensils"></i>
+                                <p>Add ingredients and click "Find Recipes" to get started!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Nutrition Database Tab -->
+                <div class="tab-content" id="nutrition-db">
+                    <div class="nutrition-database">
+                        <h3><i class="fas fa-apple-alt"></i> Food Nutrition &amp; Environmental Impact</h3>
+                        
+                        <div class="category-tabs">
+                            <button class="category-tab active" data-category="fruits">Fruits</button>
+                            <button class="category-tab" data-category="vegetables">Vegetables</button>
+                            <button class="category-tab" data-category="grains">Grains</button>
+                            <button class="category-tab" data-category="proteins">Proteins</button>
+                            <button class="category-tab" data-category="dairy">Dairy</button>
+                            <button class="category-tab" data-category="kid-friendly">Kid Foods</button>
+                        </div>
+                        
+                        <div class="food-grid" id="food-grid"><div class="food-card">
+                        <div class="food-header">
+                            <div class="food-name">Apple</div>
+                            <div class="food-type type-veg">
+                                VEG
+                            </div>
+                        </div>
+                        <div class="nutrition-info">
+                            <div class="nutrient">
+                                <div class="nutrient-value">52</div>
+                                <div class="nutrient-label">Calories</div>
+                            </div>
+                            <div class="nutrient">
+                                <div class="nutrient-value">0.3g</div>
+                                <div class="nutrient-label">Protein</div>
+                            </div>
+                            <div class="nutrient">
+                                <div class="nutrient-value">14g</div>
+                                <div class="nutrient-label">Carbs</div>
+                            </div>
+                        </div>
+                        <div class="env-impact">
+                            <div class="impact-score score-excellent">
+                                EXCELLENT
+                            </div>
+                        </div>
+                    </div><div class="food-card">
+                        <div class="food-header">
+                            <div class="food-name">Banana</div>
+                            <div class="food-type type-veg">
+                                VEG
+                            </div>
+                        </div>
+                        <div class="nutrition-info">
+                            <div class="nutrient">
+                                <div class="nutrient-value">89</div>
+                                <div class="nutrient-label">Calories</div>
+                            </div>
+                            <div class="nutrient">
+                                <div class="nutrient-value">1.1g</div>
+                                <div class="nutrient-label">Protein</div>
+                            </div>
+                            <div class="nutrient">
+                                <div class="nutrient-value">23g</div>
+                                <div class="nutrient-label">Carbs</div>
+                            </div>
+                        </div>
+                        <div class="env-impact">
+                            <div class="impact-score score-good">
+                                GOOD
+                            </div>
+                        </div>
+                    </div><div class="food-card">
+                        <div class="food-header">
+                            <div class="food-name">Orange</div>
+                            <div class="food-type type-veg">
+                                VEG
+                            </div>
+                        </div>
+                        <div class="nutrition-info">
+                            <div class="nutrient">
+                                <div class="nutrient-value">47</div>
+                                <div class="nutrient-label">Calories</div>
+                            </div>
+                            <div class="nutrient">
+                                <div class="nutrient-value">0.9g</div>
+                                <div class="nutrient-label">Protein</div>
+                            </div>
+                            <div class="nutrient">
+                                <div class="nutrient-value">12g</div>
+                                <div class="nutrient-label">Carbs</div>
+                            </div>
+                        </div>
+                        <div class="env-impact">
+                            <div class="impact-score score-good">
+                                GOOD
+                            </div>
+                        </div>
+                    </div></div>
+                        
+                        <div id="selected-food-info" style="display: none;">
+                            <h3>Selected Food Details</h3>
+                            <div id="food-details"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Shopping List Tab -->
+                <div class="tab-content" id="shopping-list">
+                    <div class="form-group">
+                        <label for="shopping-item"><i class="fas fa-shopping-cart"></i> Add Shopping Item</label>
+                        <div class="shopping-input">
+                            <input type="text" id="shopping-item" placeholder="Item name...">
+                            <input type="number" id="item-price" placeholder="Price (₹)" min="1">
+                            <button id="add-shopping-item" class="btn">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="budget-tracker">
+                        <div class="budget-header">
+                            <h3><i class="fas fa-wallet"></i> Monthly Budget</h3>
+                            <div class="budget-controls">
+                                <input type="number" id="budget-input" placeholder="₹8000" min="100" max="100000" style="width: 120px; padding: 8px;">
+                                <button class="btn btn-small" id="update-budget">
+                                    <i class="fas fa-sync"></i> Update
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="budget-display">
+                            <div>
+                                <div style="color: #666; font-size: 0.9rem;">Monthly Budget</div>
+                                <div class="budget-amount">₹<span id="budget-amount">2,006</span></div>
+                            </div>
+                            <div>
+                                <div style="color: #666; font-size: 0.9rem;">Remaining</div>
+                                <div class="budget-amount">₹<span id="remaining-budget">2,006</span></div>
+                            </div>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="budget-progress-bar" id="budget-progress" style="width: 0%"></div>
+                        </div>
+                        <div class="budget-warning" id="budget-warning" style="display: none;"></div>
+                    </div>
+                    
+                    <ul class="shopping-list-items" id="shopping-list-items"><li style="text-align: center; padding: 20px; color: #666;">Shopping list is empty</li></ul>
+                    
+                    <button class="btn" id="save-shopping-list">
+                        <i class="fas fa-save"></i> Save Shopping List
+                    </button>
+                    <button class="btn btn-danger" id="clear-shopping-list" style="margin-top: 10px;">
+                        <i class="fas fa-trash"></i> Clear All Items
+                    </button>
+                </div>
+                
+                <!-- Food Donation Tab - Google Maps Integration -->
+                <div class="tab-content active" id="food-donation">
+                    <div class="donation-container">
+                        <h3><i class="fas fa-hands-helping"></i> Food Donation Network</h3>
+                        <p>Find nearby NGOs, food banks, and donation centers to reduce food waste.</p>
+                        
+                        <div class="donation-info">
+                            <h4><i class="fas fa-info-circle"></i> Why Donate Food?</h4>
+                            <p>Every year, millions of tons of food go to waste while many people face hunger. Food donation banks help redistribute surplus food to those in need.</p>
+                        </div>
+                        
+                        <div class="donation-search">
+                            <input type="text" id="donation-location" placeholder="Enter your city or location..." value="Ludhiana">
+                            <button class="btn btn-donation" id="search-donation">
+                                <i class="fas fa-search"></i> Find Donation Centers
+                            </button>
+                        </div>
+                        
+                        <div class="map-container">
+                            <div class="map-placeholder" id="map-placeholder">
+                                <i class="fas fa-map-marked-alt"></i>
+                                <h4>Find Food Donation Banks</h4>
+                                <p>Enter your location to find nearby NGOs and food banks accepting donations.</p>
+                                <p style="margin-top: 10px; font-size: 0.9rem;">Click any suggestion below to open Google Maps.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="donation-stats">
+                            <div class="stat-card">
+                                <div class="stat-value">40%</div>
+                                <div class="stat-label">Food Waste in India</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">190M</div>
+                                <div class="stat-label">Undernourished People</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">50K+</div>
+                                <div class="stat-label">Food Banks Worldwide</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">₹10B</div>
+                                <div class="stat-label">Food Waste Value/Yr</div>
+                            </div>
+                        </div>
+                        
+                        <div class="donation-types">
+                            <div class="donation-type">
+                                <i class="fas fa-utensils"></i>
+                                <strong>Fresh Food:</strong> Fruits, vegetables, bread
+                            </div>
+                            <div class="donation-type">
+                                <i class="fas fa-box"></i>
+                                <strong>Packaged Food:</strong> Canned goods, grains
+                            </div>
+                            <div class="donation-type">
+                                <i class="fas fa-wine-bottle"></i>
+                                <strong>Beverages:</strong> Water, juices, milk
+                            </div>
+                            <div class="donation-type">
+                                <i class="fas fa-baby"></i>
+                                <strong>Baby Food:</strong> Formula, baby cereals
+                            </div>
+                        </div>
+                        
+                        <div class="ngo-suggestions" id="ngo-suggestions"><div class="ngo-suggestion">
+                        <h4><i class="fas fa-users"></i> Robin Hood Army <span class="badge" style="background: var(--donation); color: white; font-size: 0.7rem;">NGO</span></h4>
+                        <p style="margin: 8px 0; color: #666;">Volunteer-based organization collecting surplus food for the needy</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+                            <span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Food Collection</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Distribution</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Community Meals</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                            <i class="fas fa-globe"></i> robinhoodarmy.com
+                        </div>
+                    </div><div class="ngo-suggestion">
+                        <h4><i class="fas fa-utensils"></i> Feeding India <span class="badge" style="background: var(--donation); color: white; font-size: 0.7rem;">NGO</span></h4>
+                        <p style="margin: 8px 0; color: #666;">Hunger relief organization with pan-India network</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+                            <span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Food Banks</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Community Kitchens</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Emergency Relief</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                            <i class="fas fa-globe"></i> feedingindia.org
+                        </div>
+                    </div><div class="ngo-suggestion">
+                        <h4><i class="fas fa-recycle"></i> No Food Waste <span class="badge" style="background: var(--donation); color: white; font-size: 0.7rem;">NGO</span></h4>
+                        <p style="margin: 8px 0; color: #666;">Food recovery and redistribution initiative</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+                            <span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Food Rescue</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Hunger Relief</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Awareness Programs</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                            <i class="fas fa-globe"></i> nofoodwaste.org
+                        </div>
+                    </div><div class="ngo-suggestion">
+                        <h4><i class="fas fa-concierge-bell"></i> Annakshetra <span class="badge" style="background: var(--donation); color: white; font-size: 0.7rem;">Community</span></h4>
+                        <p style="margin: 8px 0; color: #666;">Community kitchen serving free meals daily</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+                            <span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Free Meals</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Food Distribution</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Community Support</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                            <i class="fas fa-globe"></i> Local Centers
+                        </div>
+                    </div><div class="ngo-suggestion">
+                        <h4><i class="fas fa-bread-slice"></i> Roti Bank <span class="badge" style="background: var(--donation); color: white; font-size: 0.7rem;">NGO</span></h4>
+                        <p style="margin: 8px 0; color: #666;">Collects excess food from restaurants and events</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+                            <span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Food Collection</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Distribution</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Event Support</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                            <i class="fas fa-globe"></i> rotibankindia.org
+                        </div>
+                    </div><div class="ngo-suggestion">
+                        <h4><i class="fas fa-place-of-worship"></i> Sikh Gurdwaras <span class="badge" style="background: var(--donation); color: white; font-size: 0.7rem;">Religious</span></h4>
+                        <p style="margin: 8px 0; color: #666;">Langar (community kitchen) serving free meals to all</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+                            <span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">Free Langar</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">24/7 Service</span><span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">All Welcome</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                            <i class="fas fa-globe"></i> Local Gurdwaras
+                        </div>
+                    </div></div>
+                        
+                        <div style="margin-top: 20px; padding: 15px; background: #F3E5F5; border-radius: 8px;">
+                            <h4><i class="fas fa-lightbulb"></i> Donation Guidelines</h4>
+                            <ul style="margin-left: 20px; margin-top: 10px; color: #555;">
+                                <li>Check expiry dates before donating</li>
+                                <li>Donate non-perishable items whenever possible</li>
+                                <li>Pack food securely to prevent damage</li>
+                                <li>Call ahead to confirm acceptance hours</li>
+                                <li>Consider monetary donations for operational costs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Expert Diagram Tab -->
+                <div class="tab-content" id="expert-diagram">
+                    <div class="diagram-container">
+                        <h3><i class="fas fa-project-diagram"></i> Sustainable Food System</h3>
+                        <p>This diagram shows how different components work together for sustainability.</p>
+                        
+                        <div class="diagram-visual">
+                            <div class="diagram-node">Production</div>
+                            <div class="diagram-line"></div>
+                            <div class="diagram-node">Processing</div>
+                            <div class="diagram-line"></div>
+                            <div class="diagram-node">Distribution</div>
+                            <div class="diagram-line"></div>
+                            <div class="diagram-node">Consumption</div>
+                            <div class="diagram-line"></div>
+                            <div class="diagram-node">Waste Management</div>
+                        </div>
+                        
+                        <div class="diagram-grid">
+                            <div class="diagram-item">
+                                <h4><i class="fas fa-tractor"></i> Sustainable Farming</h4>
+                                <p>Organic practices, water conservation</p>
+                            </div>
+                            <div class="diagram-item">
+                                <h4><i class="fas fa-industry"></i> Efficient Processing</h4>
+                                <p>Energy-efficient methods</p>
+                            </div>
+                            <div class="diagram-item">
+                                <h4><i class="fas fa-truck"></i> Green Logistics</h4>
+                                <p>Local sourcing, optimized routes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Section: Expert Diet Plan -->
+            <div class="section">
+                <h2><i class="fas fa-user-md"></i>  Diet Planner</h2>
+                
+                <div class="form-group">
+                    <label for="age"><i class="fas fa-birthday-cake"></i> Age (years)</label>
+                    <input type="number" id="age" min="1" max="120" value="11">
+                </div>
+                
+                <div class="form-group">
+                    <label for="gender"><i class="fas fa-user"></i> Gender</label>
+                    <select id="gender">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="weight"><i class="fas fa-weight"></i> Weight (kg)</label>
+                    <input type="number" id="weight" min="1" max="300" value="60" step="0.1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="height"><i class="fas fa-ruler-vertical"></i> Height (cm)</label>
+                    <input type="number" id="height" min="50" max="250" value="140">
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-utensils"></i> Diet Preference</label>
+                    <div class="radio-group">
+                        <div class="radio-option" onclick="selectRadio(this, 'veg')">
+                            <input type="radio" id="veg" name="diet-preference" value="vegetarian" checked="">
+                            <label for="veg">Vegetarian</label>
+                        </div>
+                        <div class="radio-option" onclick="selectRadio(this, 'non-veg')">
+                            <input type="radio" id="non-veg" name="diet-preference" value="non-vegetarian">
+                            <label for="non-veg">Non-Vegetarian</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="activity-level"><i class="fas fa-running"></i> Activity Level</label>
+                    <select id="activity-level">
+                        <option value="sedentary">Sedentary</option>
+                        <option value="light">Lightly active</option>
+                        <option value="moderate" selected="">Moderately active</option>
+                        <option value="active">Very active</option>
+                        <option value="extreme">Extremely active</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="goal"><i class="fas fa-bullseye"></i> Health Goal</label>
+                    <select id="goal">
+                        <option value="weight-loss">Weight Loss</option>
+                        <option value="maintenance">Weight Maintenance</option>
+                        <option value="muscle-gain">Muscle Gain</option>
+                        <option value="child-growth" selected="">Child Growth</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-ai" id="generate-diet-plan">
+                    <i class="fas fa-brain"></i> Generate Diet Plan
+                </button>
+                
+                <div class="loading" id="diet-loading">
+                    <div class="spinner"></div>
+                    <p>Creating your personalized diet plan...</p>
+                </div>
+                
+                <div class="results-container" id="diet-results"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p><i class="fas fa-leaf"></i> Eco Pantry © 2025 | Smart Kitchen Assistant</p>
+            <p style="margin-top: 8px; font-size: 0.8rem; color: #666;">Making sustainable eating accessible for everyone</p>
+        </footer>
+        
+        <!-- iOS Bottom Space for Home Indicator -->
+        <div class="ios-bottom-space"></div>
+    </div>
+
+    <!-- Scroll Fade Indicator -->
+    <div class="scroll-fade" id="scroll-fade"></div>
+
+    <!-- Modal for Recipe Details -->
+    <div class="modal-overlay" id="recipe-modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">×</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========== LOADING SCREEN ==========
+        let loadingProgress = 0;
+        const loadingScreen = document.getElementById('loading-screen');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const mainApp = document.getElementById('main-app');
+        
+        function simulateLoading() {
+            const steps = [
+                {text: "Loading resources...", progress: 25},
+                {text: "Initializing modules...", progress: 50},
+                {text: "Setting up database...", progress: 75},
+                {text: "Connecting to services...", progress: 90},
+                {text: "Ready to start!", progress: 100}
+            ];
+            
+            let currentStep = 0;
+            
+            const interval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    progressText.textContent = steps[currentStep].text;
+                    progressFill.style.width = `${steps[currentStep].progress}%`;
+                    currentStep++;
+                } else {
+                    clearInterval(interval);
+                    
+                    setTimeout(() => {
+                        loadingScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                            mainApp.style.display = 'block';
+                            void mainApp.offsetWidth;
+                        }, 500);
+                    }, 500);
+                }
+            }, 300);
+        }
+        
+        // Start loading simulation
+        setTimeout(simulateLoading, 500);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Eco Pantry Loaded!");
+            
+            // ========== RECIPE DATABASE (LOCAL - FOR EXACT INGREDIENTS) ==========
+            const localRecipesDB = [
+                {
+                    id: 1,
+                    title: "Onion Tomato Curry",
+                    ingredients: ["onion", "tomato"],
+                    readyInMinutes: 20,
+                    servings: 2,
+                    instructions: "1. Chop onions and tomatoes. 2. Heat oil in a pan. 3. Sauté onions until golden. 4. Add tomatoes and cook until soft. 5. Add spices and cook for 5 minutes.",
+                    type: "vegetarian",
+                    healthScore: 85
+                },
+                {
+                    id: 2,
+                    title: "Potato Onion Stir Fry",
+                    ingredients: ["potato", "onion"],
+                    readyInMinutes: 25,
+                    servings: 2,
+                    instructions: "1. Peel and chop potatoes. 2. Heat oil in a pan. 3. Add chopped onions and sauté. 4. Add potatoes and cook until tender. 5. Season with spices.",
+                    type: "vegetarian",
+                    healthScore: 80
+                },
+                {
+                    id: 3,
+                    title: "Tomato Spinach Salad",
+                    ingredients: ["tomato", "spinach"],
+                    readyInMinutes: 10,
+                    servings: 1,
+                    instructions: "1. Wash spinach leaves. 2. Chop tomatoes. 3. Mix in a bowl. 4. Add olive oil, salt, and pepper. 5. Toss well and serve.",
+                    type: "vegan",
+                    healthScore: 95
+                },
+                {
+                    id: 4,
+                    title: "Cheese Egg Omelette",
+                    ingredients: ["cheese", "egg"],
+                    readyInMinutes: 15,
+                    servings: 1,
+                    instructions: "1. Beat eggs in a bowl. 2. Heat butter in a pan. 3. Pour eggs. 4. Add cheese on top. 5. Fold and cook until done.",
+                    type: "non-vegetarian",
+                    healthScore: 75
+                },
+                {
+                    id: 5,
+                    title: "Chicken Rice Bowl",
+                    ingredients: ["chicken", "rice"],
+                    readyInMinutes: 30,
+                    servings: 2,
+                    instructions: "1. Cook rice. 2. Cook chicken with spices. 3. Mix together. 4. Serve hot.",
+                    type: "non-vegetarian",
+                    healthScore: 80
+                },
+                {
+                    id: 6,
+                    title: "Spinach Cheese Sandwich",
+                    ingredients: ["spinach", "cheese"],
+                    readyInMinutes: 10,
+                    servings: 1,
+                    instructions: "1. Place spinach and cheese between bread slices. 2. Toast until golden. 3. Serve hot.",
+                    type: "vegetarian",
+                    healthScore: 85
+                },
+                {
+                    id: 7,
+                    title: "Onion Potato Tomato Curry",
+                    ingredients: ["onion", "potato", "tomato"],
+                    readyInMinutes: 30,
+                    servings: 3,
+                    instructions: "1. Chop all vegetables. 2. Heat oil. 3. Sauté onions. 4. Add potatoes and tomatoes. 5. Cook with spices until done.",
+                    type: "vegetarian",
+                    healthScore: 82
+                },
+                {
+                    id: 8,
+                    title: "Egg Spinach Scramble",
+                    ingredients: ["egg", "spinach"],
+                    readyInMinutes: 15,
+                    servings: 1,
+                    instructions: "1. Beat eggs. 2. Chop spinach. 3. Scramble eggs with spinach. 4. Season and serve.",
+                    type: "vegetarian",
+                    healthScore: 88
+                },
+                {
+                    id: 9,
+                    title: "Cheese Tomato Toast",
+                    ingredients: ["cheese", "tomato"],
+                    readyInMinutes: 10,
+                    servings: 1,
+                    instructions: "1. Slice tomatoes. 2. Place on bread with cheese. 3. Toast until cheese melts.",
+                    type: "vegetarian",
+                    healthScore: 78
+                },
+                {
+                    id: 10,
+                    title: "Rice Spinach Bowl",
+                    ingredients: ["rice", "spinach"],
+                    readyInMinutes: 20,
+                    servings: 1,
+                    instructions: "1. Cook rice. 2. Sauté spinach. 3. Mix together. 4. Season and serve.",
+                    type: "vegan",
+                    healthScore: 90
+                },
+                {
+                    id: 11,
+                    title: "Chicken Egg Scramble",
+                    ingredients: ["chicken", "egg"],
+                    readyInMinutes: 20,
+                    servings: 2,
+                    instructions: "1. Cook shredded chicken. 2. Scramble eggs. 3. Mix together. 4. Season and serve.",
+                    type: "non-vegetarian",
+                    healthScore: 82
+                },
+                {
+                    id: 12,
+                    title: "Simple Fried Rice",
+                    ingredients: ["rice", "onion", "egg"],
+                    readyInMinutes: 25,
+                    servings: 2,
+                    instructions: "1. Cook rice. 2. Scramble eggs. 3. Sauté onions. 4. Mix everything. 5. Add soy sauce.",
+                    type: "non-vegetarian",
+                    healthScore: 79
+                },
+                {
+                    id: 13,
+                    title: "Cheesy Potato Bake",
+                    ingredients: ["cheese", "potato"],
+                    readyInMinutes: 40,
+                    servings: 2,
+                    instructions: "1. Slice potatoes. 2. Layer with cheese. 3. Bake until golden.",
+                    type: "vegetarian",
+                    healthScore: 76
+                },
+                {
+                    id: 14,
+                    title: "Spinach Tomato Salad",
+                    ingredients: ["spinach", "tomato", "onion"],
+                    readyInMinutes: 15,
+                    servings: 2,
+                    instructions: "1. Chop all vegetables. 2. Mix in bowl. 3. Add dressing. 4. Toss and serve.",
+                    type: "vegan",
+                    healthScore: 94
+                },
+                {
+                    id: 15,
+                    title: "Chicken Cheese Wrap",
+                    ingredients: ["chicken", "cheese"],
+                    readyInMinutes: 15,
+                    servings: 1,
+                    instructions: "1. Cook chicken. 2. Place on wrap with cheese. 3. Roll and toast.",
+                    type: "non-vegetarian",
+                    healthScore: 81
+                }
+            ];
+            
+            // ========== APP STATE ==========
+            let shoppingList = JSON.parse(localStorage.getItem('shoppingList')) || [];
+            let monthlyBudget = parseInt(localStorage.getItem('monthlyBudget')) || 8000;
+            let ingredients = [];
+            let selectedFood = null;
+            
+            // ========== NUTRITION DATABASE ==========
+            const nutritionDB = {
+                fruits: [
+                    { name: "Apple", type: "veg", calories: 52, protein: "0.3g", carbs: "14g", fat: "0.2g", environmentalScore: "excellent" },
+                    { name: "Banana", type: "veg", calories: 89, protein: "1.1g", carbs: "23g", fat: "0.3g", environmentalScore: "good" },
+                    { name: "Orange", type: "veg", calories: 47, protein: "0.9g", carbs: "12g", fat: "0.1g", environmentalScore: "good" }
+                ],
+                vegetables: [
+                    { name: "Spinach", type: "veg", calories: 23, protein: "2.9g", carbs: "3.6g", fat: "0.4g", environmentalScore: "excellent" },
+                    { name: "Broccoli", type: "veg", calories: 34, protein: "2.8g", carbs: "7g", fat: "0.4g", environmentalScore: "good" },
+                    { name: "Carrot", type: "veg", calories: 41, protein: "0.9g", carbs: "10g", fat: "0.2g", environmentalScore: "excellent" }
+                ],
+                grains: [
+                    { name: "Rice", type: "veg", calories: 130, protein: "2.7g", carbs: "28g", fat: "0.3g", environmentalScore: "fair" },
+                    { name: "Wheat", type: "veg", calories: 327, protein: "13g", carbs: "71g", fat: "1.5g", environmentalScore: "good" },
+                    { name: "Oats", type: "veg", calories: 389, protein: "17g", carbs: "66g", fat: "7g", environmentalScore: "excellent" }
+                ],
+                proteins: [
+                    { name: "Chicken", type: "nonveg", calories: 165, protein: "31g", carbs: "0g", fat: "3.6g", environmentalScore: "poor" },
+                    { name: "Eggs", type: "nonveg", calories: 155, protein: "13g", carbs: "1.1g", fat: "11g", environmentalScore: "fair" },
+                    { name: "Lentils", type: "veg", calories: 116, protein: "9g", carbs: "20g", fat: "0.4g", environmentalScore: "excellent" }
+                ],
+                dairy: [
+                    { name: "Milk", type: "nonveg", calories: 42, protein: "3.4g", carbs: "5g", fat: "1g", environmentalScore: "fair" },
+                    { name: "Cheese", type: "nonveg", calories: 402, protein: "25g", carbs: "1.3g", fat: "33g", environmentalScore: "poor" },
+                    { name: "Yogurt", type: "nonveg", calories: 59, protein: "10g", carbs: "3.6g", fat: "0.4g", environmentalScore: "fair" }
+                ],
+                'kid-friendly': [
+                    { name: "Paneer", type: "veg", calories: 265, protein: "18g", carbs: "2g", fat: "22g", environmentalScore: "good" },
+                    { name: "Peanut Butter", type: "veg", calories: 588, protein: "25g", carbs: "20g", fat: "50g", environmentalScore: "good" },
+                    { name: "Sweet Potato", type: "veg", calories: 86, protein: "1.6g", carbs: "20g", fat: "0.1g", environmentalScore: "excellent" },
+                    { name: "Berries", type: "veg", calories: 57, protein: "0.7g", carbs: "14g", fat: "0.3g", environmentalScore: "excellent" },
+                    { name: "Whole Wheat Bread", type: "veg", calories: 247, protein: "13g", carbs: "41g", fat: "3.4g", environmentalScore: "good" }
+                ]
+            };
+            
+            // ========== COMPREHENSIVE DIET PLANS DATABASE ==========
+            const dietPlansDB = {
+                // Age 11 plans
+                '11': {
+                    vegetarian: {
+                        male: {
+                            title: "Vegetarian – Male (Age 11)",
+                            meals: {
+                                breakfast: "1 glass milk (250 ml)<br>Vegetable omelette OR paneer bhurji<br>1 fruit",
+                                lunch: "Paneer / tofu – 150 g<br>Rice OR 2 rotis<br>1 bowl vegetable sabzi",
+                                snack: "Roasted chana / sprouts<br>5–6 almonds",
+                                dinner: "Dal / lentil soup<br>Mixed vegetable curry<br>1 roti OR ½ cup curd"
+                            },
+                            description: "High energy & muscle support",
+                            calories: "2000-2200",
+                            protein: "50-60g"
+                        },
+                        female: {
+                            title: "Vegetarian – Female (Age 11)",
+                            meals: {
+                                breakfast: "1 glass milk<br>1 vegetable paratha OR oats<br>1 fruit",
+                                lunch: "Paneer / tofu – 120–150 g<br>Rice OR 2 rotis<br>Vegetable sabzi + salad",
+                                snack: "Fruit OR yogurt<br>4–5 almonds",
+                                dinner: "Dal<br>Vegetable curry<br>1 roti OR ½ cup curd"
+                            },
+                            description: "Calcium, iron & steady growth",
+                            calories: "1800-2000",
+                            protein: "45-55g"
+                        }
+                    },
+                    nonveg: {
+                        male: {
+                            title: "Non-Vegetarian – Male (Age 11)",
+                            meals: {
+                                breakfast: "2 eggs (boiled / scrambled)<br>1 glass milk<br>1 fruit",
+                                lunch: "Chicken / fish – 120–150 g<br>Rice OR 2 rotis<br>Vegetable sabzi",
+                                snack: "Peanut butter sandwich OR boiled corn<br>Handful nuts",
+                                dinner: "Dal OR chicken soup<br>Mixed vegetable curry<br>1 roti"
+                            },
+                            description: "Protein-rich for strength & growth",
+                            calories: "2100-2300",
+                            protein: "55-65g"
+                        },
+                        female: {
+                            title: "Non-Vegetarian – Female (Age 11)",
+                            meals: {
+                                breakfast: "1–2 eggs<br>1 glass milk<br>1 fruit",
+                                lunch: "Chicken / fish – 100–120 g<br>Rice OR 2 rotis<br>Vegetable sabzi + salad",
+                                snack: "Fruit OR yogurt<br>4–5 almonds",
+                                dinner: "Dal OR light chicken soup<br>Vegetable curry<br>1 roti OR curd"
+                            },
+                            description: "Iron, calcium & balanced nutrition",
+                            calories: "1900-2100",
+                            protein: "50-60g"
+                        }
+                    }
+                },
+                
+                // Age 16-26 plans (Simplified for all goals)
+                '16-26': {
+                    vegetarian: {
+                        male: {
+                            title: "Vegetarian Male (Age 16-26)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "3 eggs or 150g paneer bhurji, 1 glass milk, 1 fruit, oats",
+                                    lunch: "200g paneer / tofu, 3 rotis OR medium bowl rice, vegetable sabzi, salad",
+                                    snack: "Sprouts / roasted chana, handful nuts",
+                                    dinner: "Dal / legumes, mixed vegetable curry, 2 rotis OR ½ cup curd",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "2 eggs or 100g paneer, 1 fruit, green tea",
+                                    lunch: "150g paneer / tofu, 1–2 rotis OR small rice portion, large vegetable salad",
+                                    snack: "Fruit OR roasted chana, 5–6 almonds",
+                                    dinner: "Dal / legumes, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "2 eggs or 120g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "150g paneer / tofu, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2800-3200",
+                                'weight-loss': "2000-2300",
+                                'maintenance': "2500-2800"
+                            },
+                            protein: {
+                                'muscle-gain': "80-100g",
+                                'weight-loss': "60-75g",
+                                'maintenance': "70-85g"
+                            }
+                        },
+                        female: {
+                            title: "Vegetarian Female (Age 16-26)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "2 eggs or 120g paneer bhurji, 1 glass milk, 1 fruit, oats",
+                                    lunch: "150g paneer / tofu, 2–3 rotis OR medium rice, vegetable sabzi, salad",
+                                    snack: "Sprouts / roasted chana, 5–6 almonds",
+                                    dinner: "Dal / legumes, mixed vegetable curry, 1–2 rotis OR ½ cup curd",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1–2 eggs or 100g paneer, 1 fruit, green tea",
+                                    lunch: "120g paneer / tofu, 1–2 rotis OR small rice portion, large vegetable salad",
+                                    snack: "Fruit OR roasted chana, 4–5 almonds",
+                                    dinner: "Dal / legumes, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs or 120g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "120–150g paneer / tofu, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2200-2500",
+                                'weight-loss': "1600-1900",
+                                'maintenance': "2000-2200"
+                            },
+                            protein: {
+                                'muscle-gain': "65-80g",
+                                'weight-loss': "50-60g",
+                                'maintenance': "55-70g"
+                            }
+                        }
+                    },
+                    nonveg: {
+                        male: {
+                            title: "Non-Vegetarian Male (Age 16-26)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "3 eggs, 1 glass milk, 1 fruit, oats / whole-grain toast",
+                                    lunch: "180–200g chicken / fish, 3 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Boiled eggs OR peanut butter sandwich, handful nuts",
+                                    dinner: "Dal OR chicken / fish curry, mixed vegetables, 2 rotis",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "2 eggs, 1 fruit, green tea",
+                                    lunch: "150g chicken / fish, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Boiled eggs / sprouts, 5–6 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "2 eggs, 1 glass milk, 1 fruit",
+                                    lunch: "150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "3000-3400",
+                                'weight-loss': "2200-2500",
+                                'maintenance': "2700-3000"
+                            },
+                            protein: {
+                                'muscle-gain': "90-110g",
+                                'weight-loss': "70-85g",
+                                'maintenance': "80-95g"
+                            }
+                        },
+                        female: {
+                            title: "Non-Vegetarian Female (Age 16-26)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "2 eggs, 1 glass milk, 1 fruit, oats / whole-grain toast",
+                                    lunch: "120–150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Boiled eggs OR peanut butter sandwich, 4–5 almonds",
+                                    dinner: "Dal OR chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1–2 eggs, 1 fruit, green tea",
+                                    lunch: "100–120g chicken / fish, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Boiled eggs / sprouts, 4–5 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs, 1 glass milk, 1 fruit",
+                                    lunch: "120–150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2300-2600",
+                                'weight-loss': "1700-2000",
+                                'maintenance': "2100-2300"
+                            },
+                            protein: {
+                                'muscle-gain': "70-85g",
+                                'weight-loss': "55-65g",
+                                'maintenance': "60-75g"
+                            }
+                        }
+                    }
+                },
+                
+                // Age 27-37 plans (Similar to 16-26 with slight adjustments)
+                '27-37': {
+                    vegetarian: {
+                        male: {
+                            title: "Vegetarian Male (Age 27-37)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "3 eggs OR 150g paneer bhurji, 1 glass milk, 1 fruit, oats / whole-grain toast",
+                                    lunch: "200g paneer / tofu, 3 rotis OR medium bowl rice, vegetable sabzi, salad",
+                                    snack: "Sprouts / roasted chana, handful nuts",
+                                    dinner: "Dal / legumes, mixed vegetable curry, 2 rotis OR ½ cup curd",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "2 eggs OR 100g paneer, 1 fruit, green tea",
+                                    lunch: "150g paneer / tofu, 1–2 rotis OR small rice portion, large vegetable salad",
+                                    snack: "Fruit OR roasted chana, 5–6 almonds",
+                                    dinner: "Dal / legumes, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "2 eggs OR 120g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "150g paneer / tofu, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2700-3100",
+                                'weight-loss': "1900-2200",
+                                'maintenance': "2400-2700"
+                            },
+                            protein: {
+                                'muscle-gain': "75-95g",
+                                'weight-loss': "55-70g",
+                                'maintenance': "65-80g"
+                            }
+                        },
+                        female: {
+                            title: "Vegetarian Female (Age 27-37)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "2 eggs OR 120g paneer bhurji, 1 glass milk, 1 fruit, oats",
+                                    lunch: "150g paneer / tofu, 2–3 rotis OR medium rice, vegetable sabzi, salad",
+                                    snack: "Sprouts / roasted chana, 5–6 almonds",
+                                    dinner: "Dal / legumes, mixed vegetable curry, 1–2 rotis OR ½ cup curd",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1–2 eggs OR 100g paneer, 1 fruit, green tea",
+                                    lunch: "120g paneer / tofu, 1–2 rotis OR small rice portion, large vegetable salad",
+                                    snack: "Fruit OR roasted chana, 4–5 almonds",
+                                    dinner: "Dal / legumes, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs OR 120g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "120–150g paneer / tofu, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2100-2400",
+                                'weight-loss': "1500-1800",
+                                'maintenance': "2000-2200"
+                            },
+                            protein: {
+                                'muscle-gain': "60-75g",
+                                'weight-loss': "45-55g",
+                                'maintenance': "55-70g"
+                            }
+                        }
+                    },
+                    nonveg: {
+                        male: {
+                            title: "Non-Vegetarian Male (Age 27-37)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "3 eggs, 1 glass milk, 1 fruit, oats / whole-grain toast",
+                                    lunch: "180–200g chicken / fish, 3 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Boiled eggs OR peanut butter sandwich, handful nuts",
+                                    dinner: "Dal OR chicken/fish curry, mixed vegetables, 2 rotis",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "2 eggs, 1 fruit, green tea",
+                                    lunch: "150g chicken / fish, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Boiled eggs / sprouts, 5–6 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "2 eggs, 1 glass milk, 1 fruit",
+                                    lunch: "150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2900-3300",
+                                'weight-loss': "2100-2400",
+                                'maintenance': "2600-2900"
+                            },
+                            protein: {
+                                'muscle-gain': "85-105g",
+                                'weight-loss': "65-80g",
+                                'maintenance': "75-90g"
+                            }
+                        },
+                        female: {
+                            title: "Non-Vegetarian Female (Age 27-37)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "2 eggs, 1 glass milk, 1 fruit, oats / whole-grain toast",
+                                    lunch: "120–150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Boiled eggs OR peanut butter sandwich, 4–5 almonds",
+                                    dinner: "Dal OR chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1–2 eggs, 1 fruit, green tea",
+                                    lunch: "100–120g chicken / fish, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Boiled eggs / sprouts, 4–5 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs, 1 glass milk, 1 fruit",
+                                    lunch: "120–150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2200-2500",
+                                'weight-loss': "1600-1900",
+                                'maintenance': "2100-2300"
+                            },
+                            protein: {
+                                'muscle-gain': "65-80g",
+                                'weight-loss': "55-65g",
+                                'maintenance': "60-75g"
+                            }
+                        }
+                    }
+                },
+                
+                // Age 38-48 plans
+                '38-48': {
+                    vegetarian: {
+                        male: {
+                            title: "Vegetarian Male (Age 38-48)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "3 eggs OR 150g paneer bhurji, 1 glass milk, 1 fruit, oats / whole-grain toast",
+                                    lunch: "180–200g paneer / tofu, 2–3 rotis OR medium rice, vegetable sabzi, salad",
+                                    snack: "Sprouts / roasted chana, handful nuts",
+                                    dinner: "Dal / legumes, mixed vegetable curry, 2 rotis OR ½ cup curd",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "2 eggs OR 100g paneer, 1 fruit, green tea",
+                                    lunch: "150g paneer / tofu, 1–2 rotis OR small rice portion, large vegetable salad",
+                                    snack: "Fruit OR roasted chana, 5–6 almonds",
+                                    dinner: "Dal / legumes, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "2 eggs OR 120g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "150g paneer / tofu, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2600-3000",
+                                'weight-loss': "1800-2100",
+                                'maintenance': "2300-2600"
+                            },
+                            protein: {
+                                'muscle-gain': "70-90g",
+                                'weight-loss': "50-65g",
+                                'maintenance': "60-75g"
+                            }
+                        },
+                        female: {
+                            title: "Vegetarian Female (Age 38-48)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "2 eggs OR 120g paneer bhurji, 1 glass milk, 1 fruit, oats",
+                                    lunch: "150g paneer / tofu, 2 rotis OR medium rice, vegetable sabzi, salad",
+                                    snack: "Sprouts / roasted chana, 4–5 almonds",
+                                    dinner: "Dal / legumes, mixed vegetable curry, 1–2 rotis OR ½ cup curd",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1–2 eggs OR 100g paneer, 1 fruit, green tea",
+                                    lunch: "120g paneer / tofu, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Fruit OR roasted chana, 4–5 almonds",
+                                    dinner: "Dal / legumes, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs OR 120g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "120–150g paneer / tofu, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2000-2300",
+                                'weight-loss': "1400-1700",
+                                'maintenance': "1800-2000"
+                            },
+                            protein: {
+                                'muscle-gain': "55-70g",
+                                'weight-loss': "40-50g",
+                                'maintenance': "45-60g"
+                            }
+                        }
+                    },
+                    nonveg: {
+                        male: {
+                            title: "Non-Vegetarian Male (Age 38-48)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "3 eggs, 1 glass milk, 1 fruit, oats / whole-grain toast",
+                                    lunch: "180–200g chicken / fish, 2–3 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Boiled eggs OR peanut butter sandwich, handful nuts",
+                                    dinner: "Dal OR chicken/fish curry, mixed vegetables, 2 rotis",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "2 eggs, 1 fruit, green tea",
+                                    lunch: "150g chicken / fish, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Boiled eggs / sprouts, 5–6 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "2 eggs, 1 glass milk, 1 fruit",
+                                    lunch: "150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2800-3200",
+                                'weight-loss': "2000-2300",
+                                'maintenance': "2500-2800"
+                            },
+                            protein: {
+                                'muscle-gain': "80-100g",
+                                'weight-loss': "60-75g",
+                                'maintenance': "70-85g"
+                            }
+                        },
+                        female: {
+                            title: "Non-Vegetarian Female (Age 38-48)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "2 eggs, 1 glass milk, 1 fruit, oats / whole-grain toast",
+                                    lunch: "120–150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Boiled eggs OR peanut butter sandwich, 4–5 almonds",
+                                    dinner: "Dal OR chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Muscle Building Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1–2 eggs, 1 fruit, green tea",
+                                    lunch: "100–120g chicken / fish, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Boiled eggs / sprouts, 4–5 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, stir-fried vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs, 1 glass milk, 1 fruit",
+                                    lunch: "120–150g chicken / fish, 2 rotis OR medium rice, vegetable sabzi + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, mixed vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2100-2400",
+                                'weight-loss': "1500-1800",
+                                'maintenance': "1900-2100"
+                            },
+                            protein: {
+                                'muscle-gain': "60-75g",
+                                'weight-loss': "45-55g",
+                                'maintenance': "50-65g"
+                            }
+                        }
+                    }
+                },
+                
+                // Age 49-59 plans
+                '49-59': {
+                    vegetarian: {
+                        male: {
+                            title: "Vegetarian Male (Age 49-59)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "2–3 eggs OR 120–150g paneer bhurji, 1 glass milk, soft oats / porridge, 1 fruit",
+                                    lunch: "150–180g paneer / tofu, 2 rotis OR medium rice, cooked vegetables, salad",
+                                    snack: "Sprouts / roasted chana, handful nuts",
+                                    dinner: "Dal / legumes, soft vegetable curry, 1–2 rotis OR ½ cup curd",
+                                    description: "Muscle Maintenance Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1–2 eggs OR 100g paneer, 1 fruit, herbal tea",
+                                    lunch: "120–150g paneer / tofu, 1–2 rotis OR small rice portion, large vegetable salad",
+                                    snack: "Fruit OR roasted chana, 4–5 almonds",
+                                    dinner: "Dal / legumes, soft vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs OR 120g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "120–150g paneer / tofu, 2 rotis OR medium rice, cooked vegetables + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, soft vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2400-2800",
+                                'weight-loss': "1700-2000",
+                                'maintenance': "2100-2400"
+                            },
+                            protein: {
+                                'muscle-gain': "65-85g",
+                                'weight-loss': "45-60g",
+                                'maintenance': "55-70g"
+                            }
+                        },
+                        female: {
+                            title: "Vegetarian Female (Age 49-59)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "1–2 eggs OR 100–120g paneer bhurji, 1 glass milk, porridge / oats, 1 fruit",
+                                    lunch: "120–150g paneer / tofu, 2 rotis OR medium rice, cooked vegetables + salad",
+                                    snack: "Sprouts / roasted chana, 4–5 almonds",
+                                    dinner: "Dal / legumes, soft vegetable curry, 1–2 rotis OR ½ cup curd",
+                                    description: "Muscle Maintenance Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1 egg OR 80–100g paneer, 1 fruit, herbal tea",
+                                    lunch: "100–120g paneer / tofu, 1–2 rotis OR small rice portion, large vegetable salad",
+                                    snack: "Fruit OR roasted chana, 4–5 almonds",
+                                    dinner: "Dal / legumes, soft vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1 egg OR 100–120g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "100–120g paneer / tofu, 2 rotis OR medium rice, cooked vegetables + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, soft vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "1900-2200",
+                                'weight-loss': "1300-1600",
+                                'maintenance': "1700-1900"
+                            },
+                            protein: {
+                                'muscle-gain': "50-65g",
+                                'weight-loss': "35-45g",
+                                'maintenance': "40-55g"
+                            }
+                        }
+                    },
+                    nonveg: {
+                        male: {
+                            title: "Non-Vegetarian Male (Age 49-59)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "2–3 eggs, 1 glass milk, porridge / oats, 1 fruit",
+                                    lunch: "150–180g chicken / fish, 2 rotis OR medium rice, cooked vegetables + salad",
+                                    snack: "Boiled eggs OR soft peanut butter toast, handful nuts",
+                                    dinner: "Dal OR chicken/fish curry, soft vegetables, 1–2 rotis",
+                                    description: "Muscle Maintenance Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1–2 eggs, 1 fruit, herbal tea",
+                                    lunch: "120–150g chicken / fish, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Boiled eggs / sprouts, 4–5 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, soft vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs, 1 glass milk, 1 fruit",
+                                    lunch: "120–150g chicken / fish, 2 rotis OR medium rice, cooked vegetables",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, soft vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2600-3000",
+                                'weight-loss': "1900-2200",
+                                'maintenance': "2300-2600"
+                            },
+                            protein: {
+                                'muscle-gain': "75-95g",
+                                'weight-loss': "55-70g",
+                                'maintenance': "65-80g"
+                            }
+                        },
+                        female: {
+                            title: "Non-Vegetarian Female (Age 49-59)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "1–2 eggs, 1 glass milk, porridge / oats, 1 fruit",
+                                    lunch: "100–120g chicken / fish, 2 rotis OR medium rice, cooked vegetables + salad",
+                                    snack: "Boiled eggs OR soft peanut butter toast, 4–5 almonds",
+                                    dinner: "Dal OR chicken/fish curry, soft vegetables, 1–2 rotis",
+                                    description: "Muscle Maintenance Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1 egg, 1 fruit, herbal tea",
+                                    lunch: "80–100g chicken / fish, 1–2 rotis OR small rice portion, vegetable salad",
+                                    snack: "Boiled egg / sprouts, 4–5 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, soft vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1–2 eggs, 1 glass milk, 1 fruit",
+                                    lunch: "100–120g chicken / fish, 2 rotis OR medium rice, cooked vegetables",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, soft vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2000-2300",
+                                'weight-loss': "1400-1600",
+                                'maintenance': "1700-1900"
+                            },
+                            protein: {
+                                'muscle-gain': "50-65g",
+                                'weight-loss': "35-45g",
+                                'maintenance': "40-55g"
+                            }
+                        }
+                    }
+                },
+                
+                // Age 60+ plans (Simplified for all)
+                '60+': {
+                    vegetarian: {
+                        male: {
+                            title: "Vegetarian Male (Age 60+)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "1–2 eggs OR 80–100g paneer, 1 glass milk, soft oats / porridge, 1 fruit",
+                                    lunch: "100–120g paneer / tofu, 1–2 rotis OR small-medium rice, cooked vegetables, salad",
+                                    snack: "Sprouts / roasted chana, few nuts",
+                                    dinner: "Dal / legumes, soft vegetable curry, 1–2 rotis OR ½ cup curd",
+                                    description: "Muscle Maintenance Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1 egg OR 80g paneer, 1 fruit, herbal tea",
+                                    lunch: "80–100g paneer / tofu, 1 roti OR small rice, cooked vegetables",
+                                    snack: "Fruit OR roasted chana, few almonds",
+                                    dinner: "Dal / legumes, soft vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1 egg OR 80–100g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "80–100g paneer / tofu, 1–2 rotis OR small-medium rice, cooked vegetables + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, soft vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2200-2600",
+                                'weight-loss': "1600-1900",
+                                'maintenance': "2000-2200"
+                            },
+                            protein: {
+                                'muscle-gain': "60-75g",
+                                'weight-loss': "40-55g",
+                                'maintenance': "50-65g"
+                            }
+                        },
+                        female: {
+                            title: "Vegetarian Female (Age 60+)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "1 egg OR 80g paneer, 1 glass milk, porridge / oats, 1 fruit",
+                                    lunch: "80–100g paneer / tofu, 1–2 rotis OR small rice, cooked vegetables + salad",
+                                    snack: "Sprouts / roasted chana, few almonds",
+                                    dinner: "Dal / legumes, soft vegetable curry, 1–2 rotis OR ½ cup curd",
+                                    description: "Muscle Maintenance Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1 egg OR 80g paneer, 1 fruit, herbal tea",
+                                    lunch: "80g paneer / tofu, 1 roti OR small rice, cooked vegetables",
+                                    snack: "Fruit OR roasted chana, 3–4 almonds",
+                                    dinner: "Dal / legumes, soft vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1 egg OR 80g paneer, 1 glass milk, 1 fruit",
+                                    lunch: "80g paneer / tofu, 1–2 rotis OR small-medium rice, cooked vegetables + salad",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal / legumes, soft vegetable curry, 1–2 rotis OR curd",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "1800-2100",
+                                'weight-loss': "1300-1500",
+                                'maintenance': "1600-1800"
+                            },
+                            protein: {
+                                'muscle-gain': "45-60g",
+                                'weight-loss': "30-40g",
+                                'maintenance': "35-50g"
+                            }
+                        }
+                    },
+                    nonveg: {
+                        male: {
+                            title: "Non-Vegetarian Male (Age 60+)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "1–2 eggs, 1 glass milk, porridge / oats, 1 fruit",
+                                    lunch: "80–120g chicken / fish, 1–2 rotis OR small-medium rice, cooked vegetables",
+                                    snack: "Boiled eggs OR soft peanut butter toast, few nuts",
+                                    dinner: "Dal OR light chicken/fish curry, soft vegetables, 1–2 rotis",
+                                    description: "Muscle Maintenance Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1 egg, 1 fruit, herbal tea",
+                                    lunch: "80g chicken / fish, 1 roti OR small rice, cooked vegetables",
+                                    snack: "Boiled egg / sprouts, few almonds",
+                                    dinner: "Light chicken/fish soup OR dal, soft vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1 egg, 1 glass milk, 1 fruit",
+                                    lunch: "80–100g chicken / fish, 1–2 rotis OR small-medium rice, cooked vegetables",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, soft vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "2400-2800",
+                                'weight-loss': "1800-2100",
+                                'maintenance': "2200-2400"
+                            },
+                            protein: {
+                                'muscle-gain': "70-85g",
+                                'weight-loss': "50-65g",
+                                'maintenance': "60-75g"
+                            }
+                        },
+                        female: {
+                            title: "Non-Vegetarian Female (Age 60+)",
+                            goals: {
+                                'muscle-gain': {
+                                    breakfast: "1–2 eggs, 1 glass milk, porridge / oats, 1 fruit",
+                                    lunch: "80–100g chicken / fish, 1–2 rotis OR small-medium rice, cooked vegetables + salad",
+                                    snack: "Boiled eggs OR soft peanut butter toast, few almonds",
+                                    dinner: "Dal OR light chicken/fish curry, soft vegetables, 1–2 rotis",
+                                    description: "Muscle Maintenance Focus"
+                                },
+                                'weight-loss': {
+                                    breakfast: "1 egg, 1 fruit, herbal tea",
+                                    lunch: "80g chicken / fish, 1 roti OR small rice, cooked vegetables",
+                                    snack: "Boiled egg / sprouts, 3–4 almonds",
+                                    dinner: "Light chicken/fish soup OR dal, soft vegetables, 1 roti max",
+                                    description: "Weight Loss Focus"
+                                },
+                                'maintenance': {
+                                    breakfast: "1 egg, 1 glass milk, 1 fruit",
+                                    lunch: "80–100g chicken / fish, 1–2 rotis OR small-medium rice, cooked vegetables",
+                                    snack: "Fruit / yogurt / nuts",
+                                    dinner: "Dal OR light chicken/fish curry, soft vegetables, 1–2 rotis",
+                                    description: "Weight Maintenance"
+                                }
+                            },
+                            calories: {
+                                'muscle-gain': "1900-2200",
+                                'weight-loss': "1400-1600",
+                                'maintenance': "1700-1900"
+                            },
+                            protein: {
+                                'muscle-gain': "50-65g",
+                                'weight-loss': "35-45g",
+                                'maintenance': "40-55g"
+                            }
+                        }
+                    }
+                }
+            };
+            
+            // ========== FOOD DONATION DATABASE ==========
+            const donationOrgs = [
+                {
+                    name: "Robin Hood Army",
+                    type: "NGO",
+                    description: "Volunteer-based organization collecting surplus food for the needy",
+                    services: ["Food Collection", "Distribution", "Community Meals"],
+                    contact: "robinhoodarmy.com",
+                    icon: "fas fa-users"
+                },
+                {
+                    name: "Feeding India",
+                    type: "NGO",
+                    description: "Hunger relief organization with pan-India network",
+                    services: ["Food Banks", "Community Kitchens", "Emergency Relief"],
+                    contact: "feedingindia.org",
+                    icon: "fas fa-utensils"
+                },
+                {
+                    name: "No Food Waste",
+                    type: "NGO",
+                    description: "Food recovery and redistribution initiative",
+                    services: ["Food Rescue", "Hunger Relief", "Awareness Programs"],
+                    contact: "nofoodwaste.org",
+                    icon: "fas fa-recycle"
+                },
+                {
+                    name: "Annakshetra",
+                    type: "Community",
+                    description: "Community kitchen serving free meals daily",
+                    services: ["Free Meals", "Food Distribution", "Community Support"],
+                    contact: "Local Centers",
+                    icon: "fas fa-concierge-bell"
+                },
+                {
+                    name: "Roti Bank",
+                    type: "NGO",
+                    description: "Collects excess food from restaurants and events",
+                    services: ["Food Collection", "Distribution", "Event Support"],
+                    contact: "rotibankindia.org",
+                    icon: "fas fa-bread-slice"
+                },
+                {
+                    name: "Sikh Gurdwaras",
+                    type: "Religious",
+                    description: "Langar (community kitchen) serving free meals to all",
+                    services: ["Free Langar", "24/7 Service", "All Welcome"],
+                    contact: "Local Gurdwaras",
+                    icon: "fas fa-place-of-worship"
+                }
+            ];
+            
+            // ========== INITIALIZE APP ==========
+            function initApp() {
+                console.log("Initializing Eco Pantry...");
+                
+                // Setup event listeners
+                setupEventListeners();
+                
+                // Load initial data
+                loadFoodCategory('fruits');
+                updateShoppingList();
+                updateBudget();
+                loadDonationOrgs();
+                
+                // Set budget input value
+                document.getElementById('budget-input').value = monthlyBudget;
+                
+                console.log("Eco Pantry initialized successfully!");
+            }
+            
+            // ========== TAB SYSTEM ==========
+            function setupTabs() {
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        const target = this.dataset.tab;
+                        console.log("Switching to tab:", target);
+                        switchTab(target);
+                    });
+                });
+            }
+            
+            function switchTab(tabId) {
+                // Update tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+                
+                // Update content
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+            }
+            
+            // ========== EVENT LISTENERS ==========
+            function setupEventListeners() {
+                console.log("Setting up event listeners...");
+                
+                // Recipe Finder
+                document.getElementById('add-ingredient').addEventListener('click', addIngredient);
+                document.getElementById('find-recipes').addEventListener('click', findRecipes);
+                document.getElementById('ingredient-input').addEventListener('keypress', e => {
+                    if (e.key === 'Enter') addIngredient();
+                });
+                
+                // Suggested ingredients
+                document.querySelectorAll('.suggested-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const ingredient = this.dataset.ingredient;
+                        if (!ingredients.includes(ingredient)) {
+                            ingredients.push(ingredient);
+                            renderIngredients();
+                        }
+                    });
+                });
+                
+                // Shopping List
+                document.getElementById('add-shopping-item').addEventListener('click', addShoppingItem);
+                document.getElementById('save-shopping-list').addEventListener('click', saveShoppingList);
+                document.getElementById('clear-shopping-list').addEventListener('click', clearShoppingList);
+                document.getElementById('shopping-item').addEventListener('keypress', e => {
+                    if (e.key === 'Enter') addShoppingItem();
+                });
+                
+                // Budget Controls
+                document.getElementById('update-budget').addEventListener('click', updateMonthlyBudget);
+                document.getElementById('budget-input').addEventListener('keypress', e => {
+                    if (e.key === 'Enter') updateMonthlyBudget();
+                });
+                
+                // Food Donation
+                document.getElementById('search-donation').addEventListener('click', searchDonation);
+                
+                // Diet Planner
+                const generateButton = document.getElementById('generate-diet-plan');
+                if (generateButton) {
+                    console.log("Found generate button, adding event listener...");
+                    generateButton.addEventListener('click', generateDietPlan);
+                } else {
+                    console.error("Generate button not found!");
+                }
+                
+                // Nutrition Categories
+                document.querySelectorAll('.category-tab').forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        const category = this.dataset.category;
+                        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        loadFoodCategory(category);
+                    });
+                });
+                
+                // Setup tabs
+                setupTabs();
+                
+                console.log("Event listeners set up successfully!");
+            }
+            
+            // ========== RECIPE FINDER - MODIFIED FOR EXACT INGREDIENTS ==========
+            function addIngredient() {
+                const input = document.getElementById('ingredient-input');
+                const ingredient = input.value.trim().toLowerCase();
+                
+                if (ingredient && !ingredients.includes(ingredient)) {
+                    ingredients.push(ingredient);
+                    renderIngredients();
+                    input.value = '';
+                    showToast(`Added ${ingredient}`);
+                }
+            }
+            
+            function renderIngredients() {
+                const container = document.getElementById('ingredient-list');
+                container.innerHTML = '';
+                
+                if (ingredients.length === 0) {
+                    container.innerHTML = '<div style="color: #666; padding: 10px;">No ingredients added</div>';
+                    return;
+                }
+                
+                ingredients.forEach((ing, idx) => {
+                    const tag = document.createElement('div');
+                    tag.className = 'ingredient-tag';
+                    tag.innerHTML = `
+                        ${ing}
+                        <button class="remove-ingredient" data-index="${idx}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    container.appendChild(tag);
+                });
+                
+                // Add remove listeners
+                document.querySelectorAll('.remove-ingredient').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.dataset.index);
+                        ingredients.splice(index, 1);
+                        renderIngredients();
+                    });
+                });
+            }
+            
+            async function findRecipes() {
+                if (ingredients.length === 0) {
+                    showToast('Add ingredients first!', 'warning');
+                    return;
+                }
+                
+                const loading = document.getElementById('recipe-loading');
+                const results = document.getElementById('recipe-results');
+                
+                loading.style.display = 'block';
+                results.innerHTML = '';
+                
+                try {
+                    const dietType = document.getElementById('diet-type').value;
+                    const maxTime = document.getElementById('cooking-time').value || 240;
+                    
+                    // Find recipes that use ONLY the ingredients you have
+                    const matchingRecipes = localRecipesDB.filter(recipe => {
+                        // Check if recipe uses only ingredients we have
+                        const recipeUsesOnlyOurIngredients = recipe.ingredients.every(ing => 
+                            ingredients.includes(ing)
+                        );
+                        
+                        // Check if recipe doesn't require any additional ingredients
+                        const recipeHasNoExtraIngredients = ingredients.length >= recipe.ingredients.length;
+                        
+                        // Check diet type
+                        const matchesDietType = !dietType || recipe.type === dietType || 
+                            (dietType === 'vegetarian' && recipe.type === 'vegetarian') ||
+                            (dietType === 'vegan' && recipe.type === 'vegan') ||
+                            (dietType === 'glutenfree' && recipe.type === 'vegetarian'); // Simplified
+                        
+                        // Check cooking time
+                        const matchesCookingTime = recipe.readyInMinutes <= maxTime;
+                        
+                        return recipeUsesOnlyOurIngredients && recipeHasNoExtraIngredients && 
+                               matchesDietType && matchesCookingTime;
+                    });
+                    
+                    setTimeout(() => {
+                        loading.style.display = 'none';
+                        
+                        if (matchingRecipes.length === 0) {
+                            results.innerHTML = `
+                                <div class="no-results">
+                                    <i class="fas fa-utensils"></i>
+                                    <p>No recipes found using only your ingredients!</p>
+                                    <p style="margin-top: 10px; font-size: 0.9rem;">Try adding more ingredients or adjusting your filters.</p>
+                                </div>
+                            `;
+                        } else {
+                            displayRecipes(matchingRecipes);
+                        }
+                        
+                    }, 500);
+                    
+                } catch (error) {
+                    console.error('Recipe error:', error);
+                    loading.style.display = 'none';
+                    results.innerHTML = `
+                        <div class="no-results">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Failed to load recipes. Please try again.</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            function displayRecipes(recipes) {
+                const container = document.getElementById('recipe-results');
+                container.innerHTML = '';
+                
+                // Sort recipes by number of ingredients (fewer ingredients first)
+                recipes.sort((a, b) => a.ingredients.length - b.ingredients.length);
+                
+                recipes.forEach(recipe => {
+                    const card = document.createElement('div');
+                    card.className = 'recipe-card';
+                    card.innerHTML = `
+                        <div class="recipe-header">
+                            <div class="recipe-title">${recipe.title}</div>
+                            <span class="badge badge-ai">Uses ${recipe.ingredients.length} ingredients</span>
+                        </div>
+                        <div class="recipe-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-clock"></i> ${recipe.readyInMinutes} mins
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-users"></i> ${recipe.servings} servings
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-heart"></i> ${recipe.type}
+                            </div>
+                        </div>
+                        <div style="margin: 15px 0;">
+                            <strong>Uses your ingredients:</strong> ${recipe.ingredients.join(', ')}
+                        </div>
+                        <button class="btn" onclick="viewRecipeDetails(${recipe.id})" style="padding: 10px;">
+                            <i class="fas fa-eye"></i> View Recipe
+                        </button>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+            
+            window.viewRecipeDetails = function(recipeId) {
+                const recipe = localRecipesDB.find(r => r.id === recipeId);
+                
+                if (!recipe) {
+                    showToast('Recipe not found', 'error');
+                    return;
+                }
+                
+                const modal = document.getElementById('recipe-modal');
+                const content = document.getElementById('modal-content');
+                
+                content.innerHTML = `
+                    <h2>${recipe.title}</h2>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; color: var(--primary);">${recipe.readyInMinutes}</div>
+                            <div style="font-size: 0.9rem; color: #666;">Minutes</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; color: var(--primary);">${recipe.servings}</div>
+                            <div style="font-size: 0.9rem; color: #666;">Servings</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; color: var(--primary);">${recipe.healthScore || 'N/A'}</div>
+                            <div style="font-size: 0.9rem; color: #666;">Health Score</div>
+                        </div>
+                    </div>
+                    <h3><i class="fas fa-carrot"></i> Ingredients (${recipe.ingredients.length})</h3>
+                    <ul style="padding-left: 20px; margin: 10px 0;">
+                        ${recipe.ingredients.map(i => `<li>${i.charAt(0).toUpperCase() + i.slice(1)}</li>`).join('')}
+                    </ul>
+                    <h3><i class="fas fa-list-ol"></i> Instructions</h3>
+                    <div style="margin: 10px 0; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        ${recipe.instructions}
+                    </div>
+                    <div style="margin-top: 15px; padding: 12px; background: #E8F5E9; border-radius: 8px;">
+                        <h4><i class="fas fa-check-circle"></i> Perfect Match!</h4>
+                        <p>This recipe uses <strong>only</strong> the ingredients you have: ${recipe.ingredients.join(', ')}</p>
+                    </div>
+                `;
+                
+                modal.style.display = 'block';
+            };
+            
+            window.closeModal = function() {
+                document.getElementById('recipe-modal').style.display = 'none';
+            };
+            
+            // ========== NUTRITION DATABASE ==========
+            function loadFoodCategory(category) {
+                const grid = document.getElementById('food-grid');
+                const foods = nutritionDB[category] || [];
+                
+                grid.innerHTML = '';
+                
+                foods.forEach(food => {
+                    const card = document.createElement('div');
+                    card.className = 'food-card';
+                    card.innerHTML = `
+                        <div class="food-header">
+                            <div class="food-name">${food.name}</div>
+                            <div class="food-type ${food.type === 'veg' ? 'type-veg' : 'type-nonveg'}">
+                                ${food.type === 'veg' ? 'VEG' : 'NON-VEG'}
+                            </div>
+                        </div>
+                        <div class="nutrition-info">
+                            <div class="nutrient">
+                                <div class="nutrient-value">${food.calories}</div>
+                                <div class="nutrient-label">Calories</div>
+                            </div>
+                            <div class="nutrient">
+                                <div class="nutrient-value">${food.protein}</div>
+                                <div class="nutrient-label">Protein</div>
+                            </div>
+                            <div class="nutrient">
+                                <div class="nutrient-value">${food.carbs}</div>
+                                <div class="nutrient-label">Carbs</div>
+                            </div>
+                        </div>
+                        <div class="env-impact">
+                            <div class="impact-score score-${food.environmentalScore}">
+                                ${food.environmentalScore.toUpperCase()}
+                            </div>
+                        </div>
+                    `;
+                    
+                    card.addEventListener('click', () => showFoodDetails(food));
+                    grid.appendChild(card);
+                });
+            }
+            
+            function showFoodDetails(food) {
+                const details = document.getElementById('food-details');
+                const info = document.getElementById('selected-food-info');
+                
+                details.innerHTML = `
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <h4>${food.name} Details</h4>
+                        <div style="margin-top: 10px;">
+                            <div style="display: flex; justify-content: space-between; padding: 5px 0;">
+                                <span>Calories:</span>
+                                <span>${food.calories} kcal</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 5px 0;">
+                                <span>Protein:</span>
+                                <span>${food.protein}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 5px 0;">
+                                <span>Carbs:</span>
+                                <span>${food.carbs}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 5px 0;">
+                                <span>Fat:</span>
+                                <span>${food.fat}</span>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="addToShoppingList('${food.name}')" style="margin-top: 10px; padding: 8px;">
+                            <i class="fas fa-cart-plus"></i> Add to Shopping List
+                        </button>
+                    </div>
+                `;
+                
+                info.style.display = 'block';
+            }
+            
+            window.addToShoppingList = function(itemName) {
+                const price = getFoodPrice(itemName);
+                const existing = shoppingList.find(item => item.name === itemName);
+                
+                if (existing) {
+                    existing.quantity++;
+                } else {
+                    shoppingList.push({
+                        name: itemName,
+                        price: price,
+                        quantity: 1
+                    });
+                }
+                
+                updateShoppingList();
+                updateBudget();
+                showToast(`Added ${itemName} to shopping list`);
+                
+                // Switch to shopping list tab
+                switchTab('shopping-list');
+            };
+            
+            function getFoodPrice(foodName) {
+                const prices = {
+                    'Apple': 80, 'Banana': 40, 'Orange': 60,
+                    'Spinach': 30, 'Broccoli': 70, 'Carrot': 40,
+                    'Rice': 60, 'Wheat': 50, 'Oats': 100,
+                    'Chicken': 250, 'Eggs': 60, 'Lentils': 80,
+                    'Milk': 60, 'Cheese': 300, 'Yogurt': 50,
+                    'Paneer': 180, 'Peanut Butter': 200, 'Sweet Potato': 40,
+                    'Berries': 150, 'Whole Wheat Bread': 60
+                };
+                return prices[foodName] || 50;
+            }
+            
+            // ========== SHOPPING LIST ==========
+            function addShoppingItem() {
+                const itemInput = document.getElementById('shopping-item');
+                const priceInput = document.getElementById('item-price');
+                
+                const name = itemInput.value.trim();
+                const price = parseInt(priceInput.value) || 0;
+                
+                if (!name) {
+                    showToast('Enter item name', 'warning');
+                    return;
+                }
+                
+                if (price <= 0) {
+                    showToast('Enter valid price', 'warning');
+                    return;
+                }
+                
+                const existing = shoppingList.find(item => item.name.toLowerCase() === name.toLowerCase());
+                
+                if (existing) {
+                    existing.quantity++;
+                } else {
+                    shoppingList.push({ name, price, quantity: 1 });
+                }
+                
+                updateShoppingList();
+                updateBudget();
+                
+                itemInput.value = '';
+                priceInput.value = '';
+                showToast(`Added ${name}`);
+            }
+            
+            function updateShoppingList() {
+                const container = document.getElementById('shopping-list-items');
+                container.innerHTML = '';
+                
+                if (shoppingList.length === 0) {
+                    container.innerHTML = '<li style="text-align: center; padding: 20px; color: #666;">Shopping list is empty</li>';
+                    return;
+                }
+                
+                shoppingList.forEach((item, idx) => {
+                    const li = document.createElement('li');
+                    li.className = 'shopping-item';
+                    li.innerHTML = `
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-actions">
+                            <div class="item-quantity">
+                                <button class="quantity-btn" data-index="${idx}" data-action="decrease">-</button>
+                                <span class="quantity-value">${item.quantity}</span>
+                                <button class="quantity-btn" data-index="${idx}" data-action="increase">+</button>
+                            </div>
+                            <div style="font-weight: bold; color: var(--primary-dark);">
+                                ₹${item.price * item.quantity}
+                            </div>
+                            <button class="remove-item" data-index="${idx}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(li);
+                });
+                
+                // Add event listeners
+                document.querySelectorAll('.quantity-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.index);
+                        const action = this.dataset.action;
+                        
+                        if (action === 'increase') {
+                            shoppingList[idx].quantity++;
+                        } else {
+                            shoppingList[idx].quantity--;
+                            if (shoppingList[idx].quantity <= 0) {
+                                shoppingList.splice(idx, 1);
+                            }
+                        }
+                        
+                        updateShoppingList();
+                        updateBudget();
+                    });
+                });
+                
+                document.querySelectorAll('.remove-item').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.dataset.index);
+                        shoppingList.splice(idx, 1);
+                        updateShoppingList();
+                        updateBudget();
+                        showToast('Item removed');
+                    });
+                });
+            }
+            
+            function updateBudget() {
+                const total = shoppingList.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const remaining = monthlyBudget - total;
+                const percent = (total / monthlyBudget) * 100;
+                
+                document.getElementById('budget-amount').textContent = monthlyBudget.toLocaleString();
+                document.getElementById('remaining-budget').textContent = remaining.toLocaleString();
+                document.getElementById('budget-progress').style.width = `${Math.min(percent, 100)}%`;
+                
+                const warning = document.getElementById('budget-warning');
+                if (remaining < 0) {
+                    warning.textContent = 'Budget exceeded!';
+                    warning.style.display = 'block';
+                } else if (percent >= 90) {
+                    warning.textContent = 'Almost out of budget';
+                    warning.style.display = 'block';
+                } else if (percent >= 75) {
+                    warning.textContent = '75% budget used';
+                    warning.style.display = 'block';
+                } else {
+                    warning.style.display = 'none';
+                }
+            }
+            
+            function updateMonthlyBudget() {
+                const budgetInput = document.getElementById('budget-input');
+                const newBudget = parseInt(budgetInput.value) || 8000;
+                
+                if (newBudget < 100) {
+                    showToast('Budget must be at least ₹100', 'warning');
+                    return;
+                }
+                
+                if (newBudget > 100000) {
+                    showToast('Budget too high', 'warning');
+                    return;
+                }
+                
+                monthlyBudget = newBudget;
+                localStorage.setItem('monthlyBudget', monthlyBudget);
+                updateBudget();
+                showToast(`Budget updated to ₹${monthlyBudget.toLocaleString()}`);
+            }
+            
+            function saveShoppingList() {
+                localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
+                showToast('Shopping list saved!');
+            }
+            
+            function clearShoppingList() {
+                if (shoppingList.length === 0) {
+                    showToast('List already empty', 'info');
+                    return;
+                }
+                
+                if (confirm('Clear all items?')) {
+                    shoppingList = [];
+                    updateShoppingList();
+                    updateBudget();
+                    localStorage.removeItem('shoppingList');
+                    showToast('Shopping list cleared');
+                }
+            }
+            
+            // ========== FOOD DONATION SECTION ==========
+            function loadDonationOrgs() {
+                const suggestions = document.getElementById('ngo-suggestions');
+                suggestions.innerHTML = '';
+                
+                donationOrgs.forEach(org => {
+                    const suggestion = document.createElement('div');
+                    suggestion.className = 'ngo-suggestion';
+                    suggestion.innerHTML = `
+                        <h4><i class="${org.icon}"></i> ${org.name} <span class="badge" style="background: var(--donation); color: white; font-size: 0.7rem;">${org.type}</span></h4>
+                        <p style="margin: 8px 0; color: #666;">${org.description}</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+                            ${org.services.map(service => `<span style="background: #E1BEE7; color: var(--donation); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem;">${service}</span>`).join('')}
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                            <i class="fas fa-globe"></i> ${org.contact}
+                        </div>
+                    `;
+                    
+                    suggestion.addEventListener('click', () => {
+                        const location = document.getElementById('donation-location').value.trim() || 'India';
+                        const searchQuery = encodeURIComponent(`${org.name} food donation ${location}`);
+                        window.open(`https://www.google.com/maps/search/${searchQuery}`, '_blank');
+                    });
+                    
+                    suggestions.appendChild(suggestion);
+                });
+            }
+            
+            function searchDonation() {
+                const location = document.getElementById('donation-location').value.trim();
+                if (!location) {
+                    showToast('Enter location', 'warning');
+                    return;
+                }
+                
+                // Update map placeholder with search info
+                const placeholder = document.getElementById('map-placeholder');
+                placeholder.innerHTML = `
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h4>Searching: ${location}</h4>
+                    <p>Finding food donation banks and NGOs near you...</p>
+                    <div style="margin-top: 15px;">
+                        <button class="btn btn-donation" onclick="searchGoogleMaps('food+donation+bank', '${location}')" style="margin: 5px; padding: 8px 15px;">
+                            <i class="fas fa-warehouse"></i> Food Banks
+                        </button>
+                        <button class="btn btn-donation" onclick="searchGoogleMaps('NGO+food+donation', '${location}')" style="margin: 5px; padding: 8px 15px;">
+                            <i class="fas fa-hands-helping"></i> NGOs
+                        </button>
+                    </div>
+                `;
+                
+                showToast(`Searching for food donation centers in ${location}`, 'info');
+            }
+            
+            window.searchGoogleMaps = function(searchTerm, customLocation = null) {
+                const location = customLocation || document.getElementById('donation-location').value.trim() || 'India';
+                const searchQuery = encodeURIComponent(searchTerm + ' ' + location);
+                window.open(`https://www.google.com/maps/search/${searchQuery}`, '_blank');
+            };
+            
+            // ========== DIET PLANNER ==========
+            function generateDietPlan() {
+                console.log("Generate Diet Plan button clicked!");
+                
+                // Get form values
+                const age = parseInt(document.getElementById('age').value) || 11;
+                const weight = parseFloat(document.getElementById('weight').value) || 60;
+                const height = parseFloat(document.getElementById('height').value) || 140;
+                const gender = document.getElementById('gender').value;
+                const goal = document.getElementById('goal').value;
+                const activityLevel = document.getElementById('activity-level').value;
+                const dietPreference = document.querySelector('input[name="diet-preference"]:checked').value;
+                
+                console.log("Form values:", { age, weight, height, gender, goal, activityLevel, dietPreference });
+                
+                // Show loading animation
+                const loading = document.getElementById('diet-loading');
+                const results = document.getElementById('diet-results');
+                
+                loading.style.display = 'block';
+                results.innerHTML = '';
+                
+                // Generate diet plan after short delay
+                setTimeout(() => {
+                    loading.style.display = 'none';
+                    
+                    // Calculate BMI
+                    const heightM = height / 100;
+                    const bmi = (weight / (heightM * heightM)).toFixed(1);
+                    
+                    // Determine age group
+                    let ageGroup = '11';
+                    if (age >= 60) {
+                        ageGroup = '60+';
+                    } else if (age >= 49) {
+                        ageGroup = '49-59';
+                    } else if (age >= 38) {
+                        ageGroup = '38-48';
+                    } else if (age >= 27) {
+                        ageGroup = '27-37';
+                    } else if (age >= 16) {
+                        ageGroup = '16-26';
+                    } else if (age >= 12) {
+                        ageGroup = '11';
+                    }
+                    
+                    console.log("Age group determined:", ageGroup);
+                    
+                    // Get diet plan based on age, gender, diet preference, and goal
+                    const dietType = dietPreference === 'vegetarian' ? 'vegetarian' : 'nonveg';
+                    console.log("Diet type:", dietType);
+                    console.log("Gender:", gender);
+                    
+                    // Check if we have data for this age group
+                    if (!dietPlansDB[ageGroup]) {
+                        console.error("No diet plan for age group:", ageGroup);
+                        results.innerHTML = `
+                            <div class="no-results">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>No diet plan available for age ${age}. Try a different age.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    const dietPlan = dietPlansDB[ageGroup][dietType];
+                    if (!dietPlan) {
+                        console.error("No diet plan for diet type:", dietType, "in age group:", ageGroup);
+                        results.innerHTML = `
+                            <div class="no-results">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>No diet plan available for selected preferences.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    const genderPlan = dietPlan[gender];
+                    if (!genderPlan) {
+                        console.error("No diet plan for gender:", gender);
+                        results.innerHTML = `
+                            <div class="no-results">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>No diet plan available for selected gender.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    // For child growth goal (age 11) or child-growth goal
+                    if (ageGroup === '11' || goal === 'child-growth') {
+                        displayChildDietPlan(genderPlan, age, weight, height, gender, bmi);
+                    } else {
+                        // For adult goals
+                        displayAdultDietPlan(genderPlan, age, weight, height, gender, goal, bmi, activityLevel);
+                    }
+                    
+                    showToast('Diet plan generated successfully!', 'success');
+                    
+                }, 800);
+            }
+            
+            function displayChildDietPlan(dietPlan, age, weight, height, gender, bmi) {
+                const results = document.getElementById('diet-results');
+                
+                results.innerHTML = `
+                    <div class="diet-plan-result">
+                        <div class="diet-plan-header">
+                            <div class="diet-plan-title">${dietPlan.title}</div>
+                            <span class="badge badge-child">CHILD GROWTH</span>
+                        </div>
+                        
+                        <div class="diet-plan-meta">
+                            <div class="diet-plan-meta-card">
+                                <div class="diet-plan-meta-value">${dietPlan.calories}</div>
+                                <div class="diet-plan-meta-label">Daily Calories</div>
+                            </div>
+                            <div class="diet-plan-meta-card">
+                                <div class="diet-plan-meta-value">${dietPlan.protein}</div>
+                                <div class="diet-plan-meta-label">Daily Protein</div>
+                            </div>
+                            <div class="diet-plan-meta-card">
+                                <div class="diet-plan-meta-value">${bmi}</div>
+                                <div class="diet-plan-meta-label">BMI Score</div>
+                            </div>
+                        </div>
+                        
+                        <div class="meal-time-details">
+                            <div class="meal-time-header">
+                                <div class="meal-time-title"><i class="fas fa-sun"></i> Breakfast</div>
+                            </div>
+                            <div class="meal-item-list">
+                                ${dietPlan.meals.breakfast.split('<br>').map(item => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${item}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="meal-time-details">
+                            <div class="meal-time-header">
+                                <div class="meal-time-title"><i class="fas fa-cloud-sun"></i> Lunch</div>
+                            </div>
+                            <div class="meal-item-list">
+                                ${dietPlan.meals.lunch.split('<br>').map(item => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${item}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="meal-time-details">
+                            <div class="meal-time-header">
+                                <div class="meal-time-title"><i class="fas fa-apple-alt"></i> Evening Snack</div>
+                            </div>
+                            <div class="meal-item-list">
+                                ${dietPlan.meals.snack.split('<br>').map(item => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${item}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="meal-time-details">
+                            <div class="meal-time-header">
+                                <div class="meal-time-title"><i class="fas fa-moon"></i> Dinner</div>
+                            </div>
+                            <div class="meal-item-list">
+                                ${dietPlan.meals.dinner.split('<br>').map(item => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${item}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="diet-tips">
+                            <h4><i class="fas fa-star"></i> Plan Highlights</h4>
+                            <p>${dietPlan.description}</p>
+                        </div>
+                        
+                        <div class="diet-rules">
+                            <h4><i class="fas fa-check-circle"></i> Daily Guidelines (Age ${age})</h4>
+                            <div class="meal-item-list" style="margin-top: 10px;">
+                                <div class="meal-item-detail">
+                                    <span class="meal-item-bullet">•</span>
+                                    <span>1 tsp ghee or healthy oil</span>
+                                </div>
+                                <div class="meal-item-detail">
+                                    <span class="meal-item-bullet">•</span>
+                                    <span>Plenty of water throughout the day</span>
+                                </div>
+                                <div class="meal-item-detail">
+                                    <span class="meal-item-bullet">•</span>
+                                    <span>8–9 hours sleep 😴</span>
+                                </div>
+                                <div class="meal-item-detail">
+                                    <span class="meal-item-bullet">•</span>
+                                    <span>Outdoor play / sports 1-2 hours daily</span>
+                                </div>
+                                <div class="meal-item-detail">
+                                    <span class="meal-item-bullet">•</span>
+                                    <span>Sunlight for Vitamin D (15-20 min)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            function displayAdultDietPlan(dietPlan, age, weight, height, gender, goal, bmi, activityLevel) {
+                const results = document.getElementById('diet-results');
+                
+                // Check if this diet plan has goals structure
+                if (!dietPlan.goals || !dietPlan.goals[goal]) {
+                    console.error("No goal plan found for goal:", goal, "in diet plan:", dietPlan);
+                    results.innerHTML = `
+                        <div class="no-results">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>No diet plan available for your selected goal. Try a different goal.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const goalPlan = dietPlan.goals[goal];
+                const calories = dietPlan.calories ? dietPlan.calories[goal] || "2000-2500" : "2000-2500";
+                const protein = dietPlan.protein ? dietPlan.protein[goal] || "50-70g" : "50-70g";
+                
+                results.innerHTML = `
+                    <div class="diet-plan-result">
+                        <div class="diet-plan-header">
+                            <div class="diet-plan-title">${dietPlan.title}</div>
+                            <span class="badge badge-ai">${goal.replace('-', ' ').toUpperCase()}</span>
+                        </div>
+                        
+                        <div class="diet-plan-meta">
+                            <div class="diet-plan-meta-card">
+                                <div class="diet-plan-meta-value">${calories}</div>
+                                <div class="diet-plan-meta-label">Daily Calories</div>
+                            </div>
+                            <div class="diet-plan-meta-card">
+                                <div class="diet-plan-meta-value">${protein}</div>
+                                <div class="diet-plan-meta-label">Daily Protein</div>
+                            </div>
+                            <div class="diet-plan-meta-card">
+                                <div class="diet-plan-meta-value">${bmi}</div>
+                                <div class="diet-plan-meta-label">BMI Score</div>
+                            </div>
+                            <div class="diet-plan-meta-card">
+                                <div class="diet-plan-meta-value">${activityLevel}</div>
+                                <div class="diet-plan-meta-label">Activity Level</div>
+                            </div>
+                        </div>
+                        
+                        <div class="meal-time-details">
+                            <div class="meal-time-header">
+                                <div class="meal-time-title"><i class="fas fa-sun"></i> Breakfast</div>
+                            </div>
+                            <div class="meal-item-list">
+                                ${goalPlan.breakfast.split(',').map(item => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${item.trim()}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="meal-time-details">
+                            <div class="meal-time-header">
+                                <div class="meal-time-title"><i class="fas fa-cloud-sun"></i> Lunch</div>
+                            </div>
+                            <div class="meal-item-list">
+                                ${goalPlan.lunch.split(',').map(item => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${item.trim()}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="meal-time-details">
+                            <div class="meal-time-header">
+                                <div class="meal-time-title"><i class="fas fa-apple-alt"></i> Snack</div>
+                            </div>
+                            <div class="meal-item-list">
+                                ${goalPlan.snack.split(',').map(item => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${item.trim()}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="meal-time-details">
+                            <div class="meal-time-header">
+                                <div class="meal-time-title"><i class="fas fa-moon"></i> Dinner</div>
+                            </div>
+                            <div class="meal-item-list">
+                                ${goalPlan.dinner.split(',').map(item => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${item.trim()}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="diet-tips">
+                            <h4><i class="fas fa-bullseye"></i> Goal Focus: ${goalPlan.description}</h4>
+                            <div class="meal-item-list" style="margin-top: 10px;">
+                                ${getGoalTips(goal, age).map(tip => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${tip}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="diet-rules">
+                            <h4><i class="fas fa-check-circle"></i> Daily Guidelines (Age ${age})</h4>
+                            <div class="meal-item-list" style="margin-top: 10px;">
+                                ${getAgeSpecificRules(age).map(rule => `
+                                    <div class="meal-item-detail">
+                                        <span class="meal-item-bullet">•</span>
+                                        <span>${rule}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            function getGoalTips(goal, age) {
+                if (goal === 'weight-loss') {
+                    return [
+                        "Maintain 300-500 calorie deficit daily",
+                        "High protein keeps you full and preserves muscle",
+                        "Include fiber-rich vegetables for satiety",
+                        "Limit sugary drinks and processed foods",
+                        "Stay hydrated and eat every 3-4 hours",
+                        age >= 40 ? "Focus on portion control and mindful eating" : "Combine with regular cardio exercise"
+                    ];
+                } else if (goal === 'muscle-gain') {
+                    return [
+                        "Maintain 300-500 calorie surplus daily",
+                        "Distribute protein throughout the day",
+                        "Protein within 30 minutes after exercise",
+                        "Strength training 3-4 times weekly",
+                        "7-8 hours sleep for muscle repair",
+                        age >= 40 ? "Focus on compound movements and recovery" : "Progressive overload in training"
+                    ];
+                } else {
+                    return [
+                        "Balance protein, carbs, and fats",
+                        "Variety of foods for complete nutrition",
+                        "Listen to hunger/fullness cues",
+                        "8-10 glasses water daily",
+                        "Regular eating pattern",
+                        age >= 40 ? "Focus on anti-inflammatory foods" : "Maintain active lifestyle"
+                    ];
+                }
+            }
+            
+            function getAgeSpecificRules(age) {
+                if (age < 18) {
+                    return [
+                        "1 tsp ghee or healthy oil",
+                        "Plenty of water",
+                        "8–9 hours sleep 😴",
+                        "Outdoor play / sports daily",
+                        "Sunlight for Vitamin D"
+                    ];
+                } else if (age <= 37) {
+                    return [
+                        "1–2 tsp healthy oil / ghee",
+                        "2.5–3 L water daily",
+                        "7–8 hours sleep",
+                        "Strength + cardio exercise 3–5x/week",
+                        "Sunlight for Vitamin D"
+                    ];
+                } else if (age <= 59) {
+                    return [
+                        "1–2 tsp healthy oil / ghee",
+                        "2–3 L water daily",
+                        "7–8 hours sleep",
+                        "Strength + cardio 3–5x/week (moderate)",
+                        "Sunlight for Vitamin D",
+                        "Optional: Omega-3 (chia / flax / fish) and calcium-rich foods"
+                    ];
+                } else {
+                    return [
+                        "1–2 tsp healthy oil / ghee",
+                        "2–3 L water daily",
+                        "7–8 hours sleep",
+                        "Light to moderate exercise: walking, yoga, stretching 3–5x/week",
+                        "Sunlight for Vitamin D",
+                        "Omega-3 (chia / flax / fish), calcium-rich foods, fiber-rich vegetables",
+                        "Avoid excessive sugar, fried & processed foods"
+                    ];
+                }
+            }
+            
+            // ========== UTILITY FUNCTIONS ==========
+            window.selectRadio = function(element, radioId) {
+                document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('selected'));
+                element.classList.add('selected');
+                document.getElementById(radioId).checked = true;
+            };
+            
+            function showToast(message, type = 'info') {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                
+                if (type === 'warning') {
+                    toast.style.background = 'var(--warning)';
+                } else if (type === 'error') {
+                    toast.style.background = 'var(--danger)';
+                } else if (type === 'success') {
+                    toast.style.background = 'var(--primary)';
+                } else if (type === 'info') {
+                    toast.style.background = 'var(--donation)';
+                } else {
+                    toast.style.background = 'var(--accent)';
+                }
+                
+                toast.style.display = 'block';
+                
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 3000);
+            }
+            
+            // ========== START APP ==========
+            setTimeout(initApp, 1000);
+            
+            // Close modal on overlay click
+            document.getElementById('recipe-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+
+</body></html>
